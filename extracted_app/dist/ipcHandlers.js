@@ -557,7 +557,11 @@ function registerIpcHandlers(storageManager, deps = {}) {
         const win = windowForSender(event?.sender);
         // Windows and Linux windows both get a native caption-button overlay
         // (see createWindow in utils.ts), so keep them in sync; macOS has none.
-        if (win && !(0, utils_1.isMacOS)()) {
+        // A window whose page draws its own buttons (Insiders by default, or
+        // --custom-window-controls) has no overlay to update (Electron would
+        // throw), so do nothing for it. Asked per window, not per app: SSH
+        // windows keep the native buttons (see createWindow), so update theirs.
+        if (win && !(0, utils_1.isMacOS)() && !(0, utils_1.hasCustomWindowControls)(win)) {
             // Omit a missing height: Electron keeps the fields it isn't given, so
             // a colors-only update must not reset a taller titlebar's buttons.
             // The key is left out rather than set to `undefined`: Electron checks
@@ -571,30 +575,34 @@ function registerIpcHandlers(storageManager, deps = {}) {
             });
         }
     });
+    // Window buttons act on the sender's own window, never the focused one: a
+    // page-drawn button can be clicked, or isMaximized() asked, in a window
+    // that isn't focused (e.g. one just opened in the background). A sender
+    // with no Hub window gets nothing.
     electron_1.ipcMain.handle('window:minimize', async (event) => {
-        const win = getTargetHubWindow(event?.sender);
+        const win = windowForSender(event?.sender);
         if (win) {
             win.minimize();
         }
     });
     electron_1.ipcMain.handle('window:maximize', async (event) => {
-        const win = getTargetHubWindow(event?.sender);
+        const win = windowForSender(event?.sender);
         if (win) {
             win.maximize();
         }
     });
     electron_1.ipcMain.handle('window:unmaximize', async (event) => {
-        const win = getTargetHubWindow(event?.sender);
+        const win = windowForSender(event?.sender);
         if (win) {
             win.unmaximize();
         }
     });
     electron_1.ipcMain.handle('window:is-maximized', async (event) => {
-        const win = getTargetHubWindow(event?.sender);
+        const win = windowForSender(event?.sender);
         return win ? win.isMaximized() : false;
     });
     electron_1.ipcMain.handle('window:close', async (event) => {
-        const win = getTargetHubWindow(event?.sender);
+        const win = windowForSender(event?.sender);
         if (win) {
             win.close();
         }
@@ -1188,7 +1196,7 @@ function registerIpcHandlers(storageManager, deps = {}) {
     localOnly('script-jail:warm', async (event) => {
         return (0, scriptJail_1.warmScriptJail)(event?.sender, event?.senderFrame);
     });
-    (0, wcvIpcHandlers_1.registerWcvIpcHandlers)(undefined, undefined, storageManager);
+        (0, wcvIpcHandlers_1.registerWcvIpcHandlers)(undefined, undefined, storageManager);
 
     // Dynamic i18n rules (supports Ctrl + R live hot-reloading)
     electron_1.ipcMain.on('i18n:get-dynamic-rules-sync', (event) => {

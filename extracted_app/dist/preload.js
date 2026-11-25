@@ -34,7 +34,7 @@ const notificationAPI = {
     send: (options) => {
         if (options) {
             if (typeof options.title === 'string') {
-                const t = translateText(options.title);
+                const t = (typeof translateText === 'function') ? (translateText(options.title) || options.title) : options.title;
                 if (t) options.title = t;
             }
             if (typeof options.body === 'string') {
@@ -100,6 +100,11 @@ const agentAPI = {
 // Mirrors utils.ts's WCV_THREE_LAYER_STACK_ARG: a sandboxed preload can't
 // import it. Declared before `wcvBrowserAPI`, which reads it at load time.
 exports.WCV_THREE_LAYER_STACK_ARG = '--agy-wcv-three-layer-stack=1';
+// Repeats customWindowControls.ts (a sandboxed preload can't import it).
+const CUSTOM_WINDOW_CONTROLS_ARG = '--agy-custom-window-controls=1';
+const MAXIMIZED_CHANGED_CHANNEL = 'window:maximized-changed';
+const hasCustomWindowControls = Array.isArray(process.argv) &&
+    process.argv.includes(CUSTOM_WINDOW_CONTROLS_ARG);
 function subscribeIpcChannel(channel, callback) {
     const handler = (_event, payload) => {
         callback(payload);
@@ -167,6 +172,8 @@ const electronNativeAPI = {
     maximize: () => electron_1.ipcRenderer.invoke('window:maximize'),
     unmaximize: () => electron_1.ipcRenderer.invoke('window:unmaximize'),
     isMaximized: () => electron_1.ipcRenderer.invoke('window:is-maximized'),
+    ...(hasCustomWindowControls ? { customWindowControls: true } : {}),
+    onMaximizedChange: (callback) => subscribeIpcChannel(MAXIMIZED_CHANGED_CHANNEL, (isMaximized) => callback(isMaximized === true)),
     close: () => electron_1.ipcRenderer.invoke('window:close'),
     toggleDevTools: () => electron_1.ipcRenderer.invoke('window:toggle-devtools'),
     zoomIn: () => {
@@ -480,9 +487,12 @@ const PANE_REGISTRATIONS = [
 function openSettingsResultOf(v) {
     const o = (v && typeof v === 'object' ? v : {});
     const r = PANE_REGISTRATIONS.find((x) => x === o['registered']);
+    const name = o['appName'];
     return {
         registered: r ?? 'failed',
         promptedThisSession: o['promptedThisSession'] === true,
+        guide: o['guide'] === 'shown' ? 'shown' : 'unavailable',
+        appName: typeof name === 'string' ? name.slice(0, 256) : '',
     };
 }
 const computerPreviewAPI = {
@@ -525,6 +535,9 @@ const computerPreviewAPI = {
         }
         return openSettingsResultOf(await electron_1.ipcRenderer.invoke('computer-permissions:open-settings', pane));
     },
+    closePermissionGuide: async () => {
+        await electron_1.ipcRenderer.invoke('computer-permissions:close-guide');
+    },
     relaunchApp: async () => {
         await electron_1.ipcRenderer.invoke('computer-permissions:relaunch');
     },
@@ -556,6 +569,8 @@ if (isRemoteWindow) {
         maximize: electronNativeAPI.maximize,
         unmaximize: electronNativeAPI.unmaximize,
         isMaximized: electronNativeAPI.isMaximized,
+        ...(hasCustomWindowControls ? { customWindowControls: true } : {}),
+        onMaximizedChange: electronNativeAPI.onMaximizedChange,
         close: electronNativeAPI.close,
         toggleDevTools: electronNativeAPI.toggleDevTools,
         zoomIn: electronNativeAPI.zoomIn,
