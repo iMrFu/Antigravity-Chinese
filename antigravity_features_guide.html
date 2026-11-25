@@ -1,0 +1,1470 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Antigravity 核心能力、全量技能与本机 MCP 手册 (2026.11 最新版)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    /* 亮色模式高对比度变量 */
+    .light {
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-card-subtle: #f1f5f9;
+      --border-color: #cbd5e1;
+      --border-strong: #94a3b8;
+      --text-main: #0f172a;
+      --text-muted: #334155;
+      --text-subtle: #64748b;
+      --code-bg: #0f172a;
+      --code-text: #34d399;
+      --banner-bg: #eff6ff;
+      --banner-border: #93c5fd;
+      --mcp-banner-bg: #f5f3ff;
+      --mcp-banner-border: #c4b5fd;
+      --update-banner-bg: #ecfdf5;
+      --update-banner-border: #a7f3d0;
+    }
+    /* 暗色模式变量 */
+    .dark {
+      --bg-page: #0b0f19;
+      --bg-card: #131d31;
+      --bg-card-subtle: #0f172a;
+      --border-color: #27354f;
+      --border-strong: #3b82f6;
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --text-subtle: #94a3b8;
+      --code-bg: #070b14;
+      --code-text: #34d399;
+      --banner-bg: #172554;
+      --banner-border: #1d4ed8;
+      --mcp-banner-bg: #2e1065;
+      --mcp-banner-border: #6b21a8;
+      --update-banner-bg: #064e3b;
+      --update-banner-border: #047857;
+    }
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.2rem 0.55rem;
+      border-radius: 9999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+    .custom-scrollbar::-webkit-scrollbar { width: 5px; height: 5px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: rgba(150, 150, 150, 0.4);
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body class="min-h-screen p-3 md:p-8 antialiased">
+
+  <div class="max-w-7xl mx-auto space-y-6">
+    
+    <!-- 顶部 Header -->
+    <header class="bg-[var(--bg-card)] border-2 border-[var(--border-color)] rounded-2xl p-6 md:p-8 shadow-sm">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+        <div>
+          <div class="flex items-center gap-3">
+            <span class="p-3 rounded-2xl bg-blue-100 text-blue-600 border border-blue-300 text-2xl dark:bg-blue-900/40 dark:text-blue-400">⚡</span>
+            <div>
+              <div class="flex items-center gap-3 flex-wrap">
+                <h1 class="text-2xl md:text-3xl font-black tracking-tight text-[var(--text-main)]">
+                  Antigravity 核心能力、全量技能与本机 MCP 全景手册
+                </h1>
+                <span class="badge bg-emerald-100 text-emerald-800 border border-emerald-300 dark:bg-emerald-950 dark:text-emerald-300 dark:border-emerald-700">2026.11 最新内置更新已同步</span>
+              </div>
+              <p class="text-[var(--text-muted)] text-sm md:text-base mt-1.5 font-medium">
+                面向「无编程经验 / 完全由 AI 驱动」用户的生产力速查指南 · 包含 11 大命令 + 17 项最新基座技能 + 本机 MCP 服务
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 顶部操作栏：主题切换 + 核心统计 -->
+        <div class="flex items-center gap-3 self-start lg:self-center">
+          <!-- 亮/暗模式一键切换 -->
+          <button onclick="toggleTheme()" id="theme-btn" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border-2 border-[var(--border-color)] bg-[var(--bg-card-subtle)] text-[var(--text-main)] hover:border-blue-500 shadow-sm transition">
+            <span id="theme-icon">🌙</span> <span id="theme-text">切换深色</span>
+          </button>
+
+          <!-- 统计指标 -->
+          <div class="grid grid-cols-4 gap-2 bg-[var(--bg-card-subtle)] border border-[var(--border-color)] rounded-xl p-2 px-3 text-center">
+            <div class="px-1.5">
+              <div class="text-base font-black text-blue-600 dark:text-blue-400" id="stat-total">121</div>
+              <div class="text-[10px] text-[var(--text-subtle)] font-bold">总计收录</div>
+            </div>
+            <div class="px-1.5 border-l border-[var(--border-color)]">
+              <div class="text-base font-black text-emerald-600 dark:text-emerald-400" id="stat-cmd">11</div>
+              <div class="text-[10px] text-[var(--text-subtle)] font-bold">斜杠命令</div>
+            </div>
+            <div class="px-1.5 border-l border-[var(--border-color)]">
+              <div class="text-base font-black text-indigo-600 dark:text-indigo-400" id="stat-builtin">17</div>
+              <div class="text-[10px] text-[var(--text-subtle)] font-bold">内置基座</div>
+            </div>
+            <div class="px-1.5 border-l border-[var(--border-color)]">
+              <div class="text-base font-black text-purple-600 dark:text-purple-400" id="stat-mcp">8</div>
+              <div class="text-[10px] text-[var(--text-subtle)] font-bold">MCP服务</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 搜索与筛选工具栏 -->
+      <div class="mt-6 pt-5 border-t border-[var(--border-color)] space-y-4">
+        <!-- 分类切换栏 -->
+        <div class="flex flex-wrap items-center gap-1.5 text-xs" id="group-filters">
+          <span class="text-[var(--text-muted)] font-black mr-1 text-xs">分类:</span>
+          <button onclick="setFilter('group', 'all')" class="grp-btn px-3 py-1.5 rounded-lg font-bold bg-blue-600 text-white shadow-sm" data-g="all">全部展示 (121)</button>
+          <button onclick="setFilter('group', 'cmd')" class="grp-btn px-3 py-1.5 rounded-lg font-bold text-[var(--text-muted)] bg-[var(--bg-card-subtle)] border border-[var(--border-color)] hover:border-blue-400" data-g="cmd">⚡ 斜杠命令 (11)</button>
+          <button onclick="setFilter('group', 'builtin')" class="grp-btn px-3 py-1.5 rounded-lg font-bold text-indigo-700 bg-indigo-50 border border-indigo-300 dark:bg-indigo-950/40 dark:text-indigo-300 dark:border-indigo-700 hover:border-indigo-400" data-g="builtin">🏛️ 内置基座技能 (17 · 含最新)</button>
+          <button onclick="setFilter('group', 'mcp')" class="grp-btn px-3 py-1.5 rounded-lg font-bold text-purple-700 bg-purple-50 border border-purple-300 dark:bg-purple-950/40 dark:text-purple-300 dark:border-purple-700 hover:border-purple-400" data-g="mcp">🔌 本机 MCP (8)</button>
+          <button onclick="setFilter('group', 'office')" class="grp-btn px-3 py-1.5 rounded-lg font-bold text-[var(--text-muted)] bg-[var(--bg-card-subtle)] border border-[var(--border-color)] hover:border-blue-400" data-g="office">📊 办公全家桶 (5)</button>
+          <button onclick="setFilter('group', 'web')" class="grp-btn px-3 py-1.5 rounded-lg font-bold text-[var(--text-muted)] bg-[var(--bg-card-subtle)] border border-[var(--border-color)] hover:border-blue-400" data-g="web">🌐 Web与浏览器 (7)</button>
+          <button onclick="setFilter('group', 'ai')" class="grp-btn px-3 py-1.5 rounded-lg font-bold text-[var(--text-muted)] bg-[var(--bg-card-subtle)] border border-[var(--border-color)] hover:border-blue-400" data-g="ai">✨ AI与Gemini (4)</button>
+          <button onclick="setFilter('group', 'firebase')" class="grp-btn px-3 py-1.5 rounded-lg font-bold text-[var(--text-muted)] bg-[var(--bg-card-subtle)] border border-[var(--border-color)] hover:border-blue-400" data-g="firebase">☁️ Firebase云托管 (12)</button>
+          <button onclick="setFilter('group', 'disabled')" class="grp-btn px-3 py-1.5 rounded-lg font-bold text-rose-700 bg-rose-50 border border-rose-300 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-700 hover:border-rose-500" data-g="disabled">🚫 已停用组件 (57)</button>
+        </div>
+
+        <!-- 状态过滤与实时搜索 -->
+        <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+          <div class="flex flex-wrap items-center gap-1.5 text-xs" id="status-filters">
+            <span class="text-[var(--text-muted)] font-black mr-1">运行状态:</span>
+            <button onclick="setFilter('status', 'all')" class="stat-btn px-2.5 py-1 rounded-md font-bold bg-slate-800 text-white dark:bg-slate-700" data-s="all">全部</button>
+            <button onclick="setFilter('status', 'active')" class="stat-btn px-2.5 py-1 rounded-md font-bold text-emerald-800 bg-emerald-100 border border-emerald-300 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-700" data-s="active">🟢 当前已启用 (64)</button>
+            <button onclick="setFilter('status', 'disabled')" class="stat-btn px-2.5 py-1 rounded-md font-bold text-rose-800 bg-rose-100 border border-rose-300 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-700" data-s="disabled">🔴 本机已禁用 (57)</button>
+          </div>
+
+          <div class="relative flex-1 max-w-sm">
+            <input type="text" id="search-input" oninput="applyFilters()" placeholder="搜索指令、技能名、场景、关键词..."
+              class="w-full bg-[var(--bg-card-subtle)] border-2 border-[var(--border-color)] rounded-xl px-4 py-2 pl-9 text-xs text-[var(--text-main)] placeholder-[var(--text-subtle)] focus:outline-none focus:border-blue-500 font-medium">
+            <svg class="w-3.5 h-3.5 absolute left-3 top-3 text-[var(--text-subtle)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 🌟 2026 年 11 月系统内置技能最新更新报告 -->
+    <section class="bg-[var(--update-banner-bg)] border-2 border-[var(--update-banner-border)] rounded-2xl p-6 shadow-sm space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--update-banner-border)] pb-3">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl">🔥</span>
+          <div>
+            <h2 class="text-base font-black text-emerald-950 dark:text-emerald-200">
+              2026 年 11 月内置基座技能最新进化报告 (已全部增加到本地)
+            </h2>
+            <p class="text-xs text-emerald-900/80 dark:text-emerald-300 font-medium">
+              系统底层检测到 16 个核心内置技能，涵盖会话生命周期管理、原生 MCP 应用开发、蜂群时间轴看板等重磅新架构能力：
+            </p>
+          </div>
+        </div>
+        <span class="badge bg-emerald-700 text-white border-0 text-xs px-3 py-1">底层已同步</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+        
+        <!-- 更新项 1: conversations -->
+        <div class="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl p-3.5 space-y-2 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="font-black text-emerald-700 dark:text-emerald-400 text-sm">1. conversations (会话管理API)</span>
+            <span class="badge bg-emerald-100 text-emerald-800 border border-emerald-300 dark:bg-emerald-950 dark:text-emerald-300">最新更新</span>
+          </div>
+          <p class="text-[var(--text-muted)] leading-relaxed font-medium">
+            <strong>核心价值：</strong>通过底层 HTTP+JSON 服务，让脚本或智能体能程序化<strong>创建新对话、读取元数据、重命名、归档、置顶、打标签、分组与删除会话</strong>。
+          </p>
+          <div class="p-2 bg-[var(--code-bg)] text-[var(--code-text)] rounded-lg font-mono text-[11px] select-all">
+            请调用 conversations 技能，帮我查询最近 5 个会话并将当前对话重命名
+          </div>
+        </div>
+
+        <!-- 更新项 2: mcp-app-development -->
+        <div class="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl p-3.5 space-y-2 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="font-black text-purple-700 dark:text-purple-400 text-sm">2. mcp-app-development (MCP应用)</span>
+            <span class="badge bg-purple-100 text-purple-800 border border-purple-300 dark:bg-purple-950 dark:text-purple-300">最新更新</span>
+          </div>
+          <p class="text-[var(--text-muted)] leading-relaxed font-medium">
+            <strong>核心价值：</strong>支持开发原生 <strong>MCP Apps</strong>！通过 <code>ui://</code> 协议让 MCP 工具调用结果直接渲染为独立的交互式前端小部件、侧边面板或全屏界面。
+          </p>
+          <div class="p-2 bg-[var(--code-bg)] text-[var(--code-text)] rounded-lg font-mono text-[11px] select-all">
+            请基于 mcp-app-development 技能，为我的 MCP 工具开发前端 UI 界面
+          </div>
+        </div>
+
+        <!-- 更新项 3: swarm_pane -->
+        <div class="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl p-3.5 space-y-2 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="font-black text-blue-700 dark:text-blue-400 text-sm">3. swarm_pane (蜂群时间轴看板)</span>
+            <span class="badge bg-blue-100 text-blue-800 border border-blue-300 dark:bg-blue-950 dark:text-blue-300">最新更新</span>
+          </div>
+          <p class="text-[var(--text-muted)] leading-relaxed font-medium">
+            <strong>核心价值：</strong>在 <code>/swarm</code> 多 Agent 协作模式下，协调者无需手动汇报，直接生成结构化 <code>plan.json</code> 与<strong>截图时间轴</strong>，由系统原生看板渲染全局进度。
+          </p>
+          <div class="p-2 bg-[var(--code-bg)] text-[var(--code-text)] rounded-lg font-mono text-[11px] select-all">
+            请调用 swarm_pane 技能，为当前蜂群任务生成 plan.json 与截图时间轴跟踪
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 本机 MCP 架构解读专区 -->
+    <section class="bg-[var(--mcp-banner-bg)] border-2 border-[var(--mcp-banner-border)] rounded-2xl p-6 shadow-sm space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--mcp-banner-border)] pb-3">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl">🔌</span>
+          <div>
+            <h2 class="text-base font-black text-purple-950 dark:text-purple-200">
+              本机 MCP (Model Context Protocol) 核心架构剖析
+            </h2>
+            <p class="text-xs text-purple-900/80 dark:text-purple-300 font-medium">
+              通俗解释：MCP 是为 AI 智能体配备的“外挂驱动”。它让 AI 可以跨越对话窗口，直接读取本地记忆库或调用云端权威数据源。
+            </p>
+          </div>
+        </div>
+        <span class="badge bg-purple-700 text-white border-0 text-xs px-3 py-1">配置文件: ~/.gemini/config/mcp_config.json</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+        
+        <!-- 核心活跃 MCP 1: Polylogue -->
+        <div class="bg-[var(--bg-card)] border-2 border-emerald-400 dark:border-emerald-800 rounded-xl p-4 space-y-2.5 shadow-sm">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="text-xl">🧠</span>
+              <span class="font-black text-emerald-800 dark:text-emerald-400 text-sm">Polylogue (会话记忆与智能中枢)</span>
+            </div>
+            <span class="badge bg-emerald-100 text-emerald-800 border border-emerald-300 dark:bg-emerald-950 dark:text-emerald-300">🟢 本机核心活跃</span>
+          </div>
+          <div class="text-[11px] font-mono text-[var(--text-subtle)] font-semibold">
+            本地路径: D:\AI\Polylogue\polylogue-mcp-local.cmd --role read
+          </div>
+          <p class="text-[var(--text-muted)] leading-relaxed font-medium">
+            <strong>核心价值（极度强大）：</strong>这是您机器上最核心的定制 MCP！它为 AI 注入了多达 <strong>50+ 个专属工具</strong>，专门用于跨会话长时记忆、历史工程对话审计、死锁分析与拓扑重建。
+          </p>
+          <div class="p-2 bg-[var(--bg-card-subtle)] rounded-lg text-[11px] text-[var(--text-subtle)] space-y-1">
+            <div>✓ <strong>历史记忆检索</strong>: 智能搜索过去的所有对话记录 (<code>archive_search_sessions</code>)</div>
+            <div>✓ <strong>会话断点续接</strong>: 当长任务被中断后，智能提取断点摘要继续执行 (<code>get_resume_brief</code>)</div>
+            <div>✓ <strong>成本与耗时审计</strong>: 统计每次对话消耗的 Token 与工具调用延迟 (<code>session_costs</code>)</div>
+          </div>
+        </div>
+
+        <!-- 核心活跃 MCP 2: Gemini API Docs -->
+        <div class="bg-[var(--bg-card)] border-2 border-blue-400 dark:border-blue-800 rounded-xl p-4 space-y-2.5 shadow-sm">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="text-xl">🌐</span>
+              <span class="font-black text-blue-800 dark:text-blue-400 text-sm">Gemini API Docs (官方权威文档源)</span>
+            </div>
+            <span class="badge bg-blue-100 text-blue-800 border border-blue-300 dark:bg-blue-950 dark:text-blue-300">🟢 官方在线活跃</span>
+          </div>
+          <div class="text-[11px] font-mono text-[var(--text-subtle)] font-semibold">
+            服务地址: https://gemini-api-docs-mcp.dev (来自 gemini-api 插件)
+          </div>
+          <p class="text-[var(--text-muted)] leading-relaxed font-medium">
+            <strong>核心价值：</strong>由官方 <code>gemini-api</code> 插件自动装载的远程 MCP。赋予 AI 实时翻阅 Google Gemini 最新技术文档的能力，彻底防止 AI 根据旧记忆胡编乱造已经弃用的旧 API。
+          </p>
+          <div class="p-2 bg-[var(--bg-card-subtle)] rounded-lg text-[11px] text-[var(--text-subtle)] space-y-1">
+            <div>✓ <strong>实时全文检索</strong>: 搜索 Google Gemini 最新的模型参数与用法 (<code>gemini_search_docs</code>)</div>
+            <div>✓ <strong>精准分段查阅</strong>: 提取官方文档正文详细代码范例 (<code>gemini_get_doc</code>)</div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 瘦身状态看板 -->
+    <section class="bg-[var(--banner-bg)] border-2 border-[var(--banner-border)] rounded-2xl p-6 shadow-sm space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--banner-border)] pb-3">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">✂️</span>
+          <div>
+            <h2 class="text-base font-black text-blue-900 dark:text-blue-200">
+              奥卡姆剃刀：3 个已禁用插件的说明与状态归档
+            </h2>
+            <p class="text-xs text-blue-800/80 dark:text-blue-300 font-medium">
+              您已成功禁用以下 3 个重型插件（连同其附带的 6 个云端 MCP 代理一并停用）。说明完整保留于下方，随时可查阅功能原理或一键恢复。
+            </p>
+          </div>
+        </div>
+        <span class="badge bg-emerald-600 text-white border-0 text-xs px-3 py-1">✓ 本机已完成瘦身</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+        
+        <!-- 卡片 1: GCP 大数据 -->
+        <div class="bg-[var(--bg-card)] border-2 border-rose-300 dark:border-rose-900 rounded-xl p-4 space-y-2.5 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="font-black text-rose-700 dark:text-rose-400 text-sm">1. 谷歌云大数据套件</span>
+            <span class="badge bg-rose-100 text-rose-800 border border-rose-300 dark:bg-rose-950 dark:text-rose-300">当前已禁用</span>
+          </div>
+          <div class="text-[11px] font-mono text-[var(--text-subtle)] font-semibold">插件名: data-agent-kit-plugin (35 技能 + 11 MCP代理)</div>
+          <p class="text-[var(--text-muted)] leading-relaxed font-medium">
+            <strong>为何需要保留说明：</strong>该插件专为 TB/PB 级企业大数据（Spark 集群、BigQuery 数仓、Airflow 调度）打造。虽功能强大，但非开发人员使用极易因缺少云端鉴权而导致 AI 报错死锁。
+          </p>
+          <div class="p-2 bg-[var(--code-bg)] text-[var(--code-text)] rounded-lg font-mono text-[11px] select-all">
+            /plugin enable data-agent-kit-plugin
+          </div>
+          <div class="text-[10px] text-[var(--text-subtle)]">↑ 若未来需要连接谷歌云大数据，在对话中输入上方指令即可恢复</div>
+        </div>
+
+        <!-- 卡片 2: Flutter -->
+        <div class="bg-[var(--bg-card)] border-2 border-amber-300 dark:border-amber-900 rounded-xl p-4 space-y-2.5 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="font-black text-amber-700 dark:text-amber-400 text-sm">2. Flutter 移动端框架</span>
+            <span class="badge bg-amber-100 text-amber-800 border border-amber-300 dark:bg-amber-950 dark:text-amber-300">当前已禁用</span>
+          </div>
+          <div class="text-[11px] font-mono text-[var(--text-subtle)] font-semibold">插件名: flutter (15 技能 + 1 Dart MCP)</div>
+          <p class="text-[var(--text-muted)] leading-relaxed font-medium">
+            <strong>为何需要保留说明：</strong>包含 Flutter 手机 App 布局、单元测试与 Native FFI 绑定等 15 个技能及 Dart 分析 MCP。需要本地预装庞大的开发环境。小白日常不开发 App 时，关停可大幅减轻 AI 认知负荷。
+          </p>
+          <div class="p-2 bg-[var(--code-bg)] text-[var(--code-text)] rounded-lg font-mono text-[11px] select-all">
+            /plugin enable flutter
+          </div>
+          <div class="text-[10px] text-[var(--text-subtle)]">↑ 若未来需要开发手机 App，输入上方指令即可一键恢复</div>
+        </div>
+
+        <!-- 卡片 3: Android CLI -->
+        <div class="bg-[var(--bg-card)] border-2 border-slate-300 dark:border-slate-700 rounded-xl p-4 space-y-2.5 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="font-black text-slate-700 dark:text-slate-300 text-sm">3. Android 命令行工具</span>
+            <span class="badge bg-slate-100 text-slate-800 border border-slate-300 dark:bg-slate-800 dark:text-slate-300">当前已禁用</span>
+          </div>
+          <div class="text-[11px] font-mono text-[var(--text-subtle)] font-semibold">插件名: android-cli-plugin (1 项技能)</div>
+          <p class="text-[var(--text-muted)] leading-relaxed font-medium">
+            <strong>为何需要保留说明：</strong>用于在终端控制 Android 虚拟手机模拟器、捕获屏幕截图等。由于非开发人员电脑未安装 Android Studio 虚拟机，禁用后避免 AI 尝试启动不存在的模拟器。
+          </p>
+          <div class="p-2 bg-[var(--code-bg)] text-[var(--code-text)] rounded-lg font-mono text-[11px] select-all">
+            /plugin enable android-cli-plugin
+          </div>
+          <div class="text-[10px] text-[var(--text-subtle)]">↑ 若配置了本地 Android 模拟器，输入上方指令即可恢复</div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 卡片列表网格 -->
+    <main id="cards-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      <!-- 动态注入数据 -->
+    </main>
+
+    <!-- 底部说明 -->
+    <footer class="text-center py-6 text-xs text-[var(--text-subtle)] border-t border-[var(--border-color)] font-medium">
+      Google Antigravity 智能体辅助体系 · 高对比度全量资产速查手册 (2026.11 最新内置更新版)
+    </footer>
+  </div>
+
+  <!-- 数据驱动脚本 -->
+  <script>
+    const allData = [
+      // ====== ⚡ 11 大核心斜杠命令 (防失误规范版) ======
+      {
+        id: "cmd-plan",
+        group: "cmd",
+        status: "active",
+        name: "/plan",
+        title: "复杂任务结构化规划推演",
+        plugin: "Antigravity 内核 (官方核心命令)",
+        icon: "📋",
+        desc: "面对复杂业务逻辑、多模块工程或系统架构重构时，强制智能体在动工写代码前，先创建分步执行规划方案（Plan Artifact），列出里程碑、步骤依赖、风险与验收准则，待用户确认后才执行，杜绝盲目写错。",
+        scenarios: [
+          "准备开发一个较为庞大的新系统，需要先理清开发阶段与步骤",
+          "大型工程重构前，要求 AI 输出清晰的架构图、技术选型方案和回滚预案",
+          "想要先审查 AI 的设计思路再决定是否让它改动代码"
+        ],
+        example: "/plan 为当前项目设计模块化拆分方案，输出阶段里程碑、文件划分与验收计划",
+        productivity: "★★★★★",
+        recommendation: "【核心必用】避免盲目修改、保证大型任务稳步推进的最佳工程实践命令。"
+      },
+      {
+        id: "cmd-compact",
+        group: "cmd",
+        status: "active",
+        name: "/compact",
+        title: "会话记忆无损提炼与上下文压缩",
+        plugin: "Antigravity 内核 (官方核心命令)",
+        icon: "🗜️",
+        desc: "当对话轮次过多、会话长度接近上下文窗口上限或智能体响应变慢时使用。智能体会对历史讨论、已确认结论、代码修改历程进行结构化摘要浓缩，清理中间冗余垃圾 Token，释放巨额上下文预算，让交互重回秒级响应。",
+        scenarios: [
+          "长对话进行了几十轮，系统提示上下文过长或模型开始遗忘早期要求",
+          "想要清理掉前期反复排错试错的废话，只保留关键决策继续开展新阶段任务",
+          "大幅降低长会话的 Token 消耗成本"
+        ],
+        example: "/compact 总结当前已确认的技术结论与下一步计划，浓缩历史消息以释放 Token",
+        productivity: "★★★★★",
+        recommendation: "【核心必用】长任务长对话必备的“洗脑清爽”加速指令。"
+      },
+      {
+        id: "cmd-automation",
+        group: "cmd",
+        status: "active",
+        name: "/automation",
+        title: "交互式后台定时自动化任务向导",
+        plugin: "Antigravity 内核 (官方核心命令)",
+        icon: "⏰",
+        desc: "直接唤起系统后台自动化任务向导。引导用户逐步定义任务触发周期（Cron 或延时）、执行提示词与守护模式，并安全持久化保存为后台自动化任务。",
+        scenarios: [
+          "希望配置一个每天早晨自动汇总工作待办并发送邮件的后台机器人",
+          "每隔 30 分钟后台定时巡检目标服务健康接口"
+        ],
+        example: "/automation 配置一个工作日每天上午 9 点运行的仓库 Issue 整理与待办同步任务",
+        productivity: "★★★★☆",
+        recommendation: "【推荐使用】快速以对话交互方式创建自动化定时脚本。"
+      },
+      {
+        id: "cmd-btw",
+        group: "cmd",
+        status: "active",
+        name: "/btw",
+        title: "主对话旁白即时提问",
+        plugin: "Antigravity 内核",
+        icon: "💬",
+        desc: "在不打断或污染当前主任务执行上下文的情况下，向 AI 发起独立提问。极其适合零编程经验用户随时随地询问背景概念、名词解释或简单疑问。",
+        scenarios: ["主任务正在处理文件时，突然想查一个名词", "临时核对某设置的含义，不希望该问题污染当前工作流"],
+        example: "/btw 请用通俗易懂的话解释一下什么是 API 以及它和 SDK 的区别？",
+        productivity: "★★★★★",
+        recommendation: "【核心必留】不污染主对话上下文，非程序员用户随时追问不懂概念的神器。"
+      },
+      {
+        id: "cmd-goal",
+        group: "cmd",
+        status: "active",
+        name: "/goal",
+        title: "目标驱动长程自驱执行",
+        plugin: "Antigravity 内核",
+        icon: "🎯",
+        desc: "开启无人值守的长程闭环自驱模式。AI 自动规划、执行、自我验证并自动修复错误，直到目标完全达成。小白只需提出最终要求即可放手让 AI 循环完成。",
+        scenarios: ["让 AI 自主排查并把所有报错修复完毕", "批量清洗整理整个文件夹的文件并输出完整总结报告"],
+        example: "/goal 编写完整的自动化测试用例并循环修复，直到所有测试用例通过且 0 报错",
+        productivity: "★★★★★",
+        recommendation: "【核心必留】终极自驱利器，解放双手的长任务核心。"
+      },
+      {
+        id: "cmd-schedule",
+        group: "cmd",
+        status: "active",
+        name: "/schedule",
+        title: "计划任务与单次定时器",
+        plugin: "Antigravity 内核",
+        icon: "⏰",
+        desc: "按时间周期（如每天早晨 9 点）或单次延时定时器（如 10 分钟后）在后台定时唤醒并自动执行指令，绝不阻塞前端界面。",
+        scenarios: ["长耗时任务运行中，15 分钟后自动检查完成情况", "每天定时抓取最新行业资讯并汇总邮件"],
+        example: "/schedule 600 600秒（10分钟）后自动唤醒检查当前后台任务状态并向我汇报",
+        productivity: "★★★★☆",
+        recommendation: "【核心必留】高可靠定时唤醒工具，绝不卡死终端。"
+      },
+      {
+        id: "cmd-browser",
+        group: "cmd",
+        status: "active",
+        name: "/browser",
+        title: "浏览器智能体网页自动化",
+        plugin: "Antigravity 内核",
+        icon: "🌐",
+        desc: "启动浏览器智能体，支持打开真实网页、执行搜索、点击按钮、提取页面动态渲染内容或网页截图分析。",
+        scenarios: ["自动登录或查阅需要 JavaScript 渲染的复杂网页", "从指定网页批量抓取文章摘要与图片素材"],
+        example: "/browser 打开 https://tailwindcss.com/docs/display 并提取所有 Flex 布局实用类表格",
+        productivity: "★★★★★",
+        recommendation: "【核心必留】让 AI 拥有上网视觉与操作手脚的必备指令。"
+      },
+      {
+        id: "cmd-grill-me",
+        group: "cmd",
+        status: "active",
+        name: "/grill-me",
+        title: "交互式需求拷问与对齐",
+        plugin: "Antigravity 内核",
+        icon: "🔥",
+        desc: "化身严格的产品专家对用户连环提问，在开工前彻底消除需求模糊与边界遗漏，防止 AI 自作主张瞎做。",
+        scenarios: ["想让 AI 做一个工具但自己描述不清楚，让 AI 主动追问自己", "重大方案设计前的风险排查"],
+        example: "/grill-me 我想制作一个自动整理下载文件夹的桌面小工具，请连环追问我需求细节",
+        productivity: "★★★★★",
+        recommendation: "【核心必留】对于没有开发经验的用户而言，这是理清需求最神器的法宝。"
+      },
+      {
+        id: "cmd-teamwork",
+        group: "cmd",
+        status: "active",
+        name: "/teamwork-preview",
+        title: "多智能体团队协作编排",
+        plugin: "Antigravity 内核",
+        icon: "👥",
+        desc: "调度多角色智能体团队（设计师、工程师、测试评审员）协同推进大型工程。",
+        scenarios: ["搭建较复杂的综合性工程", "多人格多视角交叉校验重要决策"],
+        example: "/teamwork-preview 设计并实现一个全栈即时协作画板，分别调度架构师、前端开发与测试员",
+        productivity: "★★★★☆",
+        recommendation: "【核心必留】多智能体协同预览，适合探索大型任务。"
+      },
+      {
+        id: "cmd-learn",
+        group: "cmd",
+        status: "active",
+        name: "/learn",
+        title: "经验沉淀与技能/规则内化",
+        plugin: "Antigravity 内核",
+        icon: "🧠",
+        desc: "将对话中纠正 AI 的习惯、解决特定问题的有效方法沉淀为长期有效的 Skill 或 Rule，越用越顺手。",
+        scenarios: ["纠正了 AI 某次回帖风格或要求，希望以后永久生效", "记录特定的系统避坑操作"],
+        example: "/learn 将刚才关于“在 Windows PowerShell 终端中执行网络请求必须附带 10s 硬超时”沉淀为全局规则",
+        productivity: "★★★★★",
+        recommendation: "【核心必留】让 AI 记住你的个人喜好与避坑规则的核心途径。"
+      },
+      {
+        id: "cmd-boost",
+        group: "cmd",
+        status: "active",
+        name: "/boost",
+        title: "Boost 多视角深度思考编排",
+        plugin: "Antigravity 内核",
+        icon: "🚀",
+        desc: "调用多智能体增强推理引擎，采用多视角深度推导与严谨交叉验证，专攻疑难难题与架构推演。",
+        scenarios: ["分析极其复杂的棘手问题", "推导多方案对比与长远可行性论证"],
+        example: "/boost 深入分析这套方案的优劣势，从安全性、性能和扩展性三个维度推导最优解",
+        productivity: "★★★★☆",
+        recommendation: "【核心必留】高难度思考模式，攻坚克难首选。"
+      },
+
+      // ====== 🏛️ 17 项内置系统基座技能 (2026.11 最新完全版) ======
+      {
+        id: "sk-conversations",
+        group: "builtin",
+        status: "active",
+        name: "conversations (2026.11最新)",
+        title: "会话生命周期与元数据管理 API",
+        plugin: "系统内置 (Builtin)",
+        icon: "💬",
+        desc: "【2026.11最新更新】通过 Antigravity 语言服务器暴露的 Connect HTTP+JSON 协议，程序化管理本地所有会话。支持新建会话（带初始 prompt）、列出会话、读取元数据与运行状态、重命名、归档（Archive）、置顶（Pin）、星标（Star）、打标签（Tag）、分组与删除会话。",
+        scenarios: [
+          "想让智能体自动把当前对话重命名为精准描述主题的标题",
+          "批量检索和整理历史对话，把重要的架构对话置顶或打上项目标签",
+          "编写自动化流水线脚本，自动启动新会话执行测试并归档旧会话"
+        ],
+        example: "请调用 conversations 技能，帮我查询最近 5 个对话会话的元数据，并将当前会话重命名为“Antigravity技能全景手册优化”",
+        productivity: "★★★★★",
+        recommendation: "【最新基座利器】摆脱繁琐的手工点选，让 AI 自主整理与管理您的所有对话历史！"
+      },
+      {
+        id: "sk-mcp-app-development",
+        group: "builtin",
+        status: "active",
+        name: "mcp-app-development (2026.11最新)",
+        title: "MCP 原生前端微应用开发与调试",
+        plugin: "系统内置 (Builtin)",
+        icon: "🛠️",
+        desc: "【2026.11最新更新】基于 SEP-1865 国际标准开发 Antigravity 原生 MCP Apps！让 MCP 工具执行结果直接以交互式独立 Web UI 形式渲染在对话流内嵌、侧边 Aux Pane 栏或全屏面板中，支持双向 JSON-RPC 通信与上下文挂载。",
+        scenarios: [
+          "为自建的 MCP 工具增加一个美观可视化的前端操作面板",
+          "开发交互式任务看板、实时监控仪表盘或参数调整器",
+          "调试 MCP App 的 CSP 安全策略与主题自适应样式"
+        ],
+        example: "请基于 mcp-app-development 技能，为我的 MCP 工具编写一个带有任务看板 UI 的前端微应用 (ui://tasks/app.html)",
+        productivity: "★★★★★",
+        recommendation: "【前沿扩展基石】MCP 从纯数据接口走向全功能富 UI 原生应用的关键技能！"
+      },
+      {
+        id: "sk-swarm_pane",
+        group: "builtin",
+        status: "active",
+        name: "swarm_pane (2026.11最新)",
+        title: "Swarm UI 原生看板与截图时间轴",
+        plugin: "系统内置 (Builtin)",
+        icon: "📊",
+        desc: "【2026.11最新更新】专为 /swarm 多 Agent 协作模式下的协调员（Coordinator）打造。它指导协调员直接向 plan.json 写入目标、任务划分与线程分组，并要求 Worker 统一上报标准截图，由 Antigravity 官方 Swarm UI 原生渲染全景大屏与视觉进度时间轴，取代了旧版手动维护模式。",
+        scenarios: [
+          "在蜂群协作中自动向 UI 面板同步团队工作划分与阶段进展",
+          "为前端 UI 视觉改动任务自动生成完整的截图进度演进时间轴"
+        ],
+        example: "请调用 swarm_pane 技能，为当前蜂群任务生成 plan.json 方案，并配置各 Worker 的 UI 截图时间轴跟踪",
+        productivity: "★★★★☆",
+        recommendation: "【蜂群原生视觉】让多 Agent 并发开发在 Antigravity 界面上拥有电影级全景看板。"
+      },
+      {
+        id: "sk-migrate-agent-settings",
+        group: "builtin",
+        status: "active",
+        name: "migrate-agent-settings",
+        title: "跨 Agent 配置/规则/MCP 一键迁移",
+        plugin: "系统内置 (Builtin)",
+        icon: "📦",
+        desc: "自动扫描并识别用户在其他 AI 编程工具（Claude Code、Cursor、Codex、Gemini CLI）中配置的 MCP 服务器、自定义技能、Prompt 规则与子智能体，将其一键打包迁移为统一的 Antigravity 插件包，完全可逆且无痛升级。",
+        scenarios: [
+          "之前用过 Claude Code 或 Cursor，想把积累的自定义 rules 和 mcp.json 一键搬迁到 Antigravity",
+          "跨开发环境导入现有的智能体配置资产"
+        ],
+        example: "请调用 migrate-agent-settings 技能，扫描我电脑上的 Cursor 与 Claude Code 配置文件并导入为新插件",
+        productivity: "★★★★★",
+        recommendation: "【基座核心】换平台不用重配环境，一键迁移历史规则与 MCP。"
+      },
+      {
+        id: "sk-native_swarm",
+        group: "builtin",
+        status: "active",
+        name: "native_swarm (swarm)",
+        title: "原生蜂群多智能体并行并发协作系统",
+        plugin: "系统内置 (Builtin)",
+        icon: "🐝",
+        desc: "驱动多个异构智能体组成高效“蜂群”。协调员负责将任务切分为不冲突的子集分发到独立会话中，各个 Worker 通过公共共享留言板（Message Board）进行实时异步通信、互报进展与交叉审查，支持超大规模工程并行作战。",
+        scenarios: [
+          "多模块大型工程并行开发（如前端、后端、测试由不同 Agent 同时写）",
+          "编写与评审分离（Agent A 写代码，Agent B 同步进行单元测试与代码审计）"
+        ],
+        example: "请调用 native_swarm 技能启动蜂群模式，分别派发 3 个 Worker 并行处理数据爬取、清洗与可视化看板",
+        productivity: "★★★★★",
+        recommendation: "【基座核心】并发吞吐量最大化的多 Agent 架构。"
+      },
+      {
+        id: "sk-swarm_monitor",
+        group: "builtin",
+        status: "active",
+        name: "swarm_monitor",
+        title: "蜂群死锁与停滞巡检守护监视器",
+        plugin: "系统内置 (Builtin)",
+        icon: "🛡️",
+        desc: "蜂群团队专属的后台守护角色。基于 Cron 定时循环巡检留言板，当发现协调员和所有 Worker 都在挂起等待、陷入死锁时，主动定位卡点原因，并精准向能够推进进展的成员发送唤醒消息打破僵局。",
+        scenarios: [
+          "多智能体蜂群并发运行中，防止因互相依赖或等待造成全员停滞",
+          "无人值守长程多 Agent 任务的健康度守护"
+        ],
+        example: "请启动 swarm_monitor 技能，为当前蜂群任务配置每 3 分钟一次的后台死锁巡检守护，防止全员挂起",
+        productivity: "★★★★☆",
+        recommendation: "【基座守护】保障多智能体协作不卡死的核心守护进程。"
+      },
+      {
+        id: "sk-swarm_narrator",
+        group: "builtin",
+        status: "active",
+        name: "swarm_narrator",
+        title: "蜂群全景进展汇报员与看板生成器",
+        plugin: "系统内置 (Builtin)",
+        icon: "📰",
+        desc: "蜂群系统中的专属观察员。它不直接参与写代码，而是实时盯紧留言板动态，将多 Agent 复杂的执行过程实时转化为人类易读的结构化 view.json 与动态可视化 view.html 概览看板，让用户一眼看懂团队当前进展。",
+        scenarios: [
+          "实时生成直观的多智能体任务进度大屏",
+          "向用户汇总多 Agent 的当前阶段里程碑与关键阻碍"
+        ],
+        example: "请调用 swarm_narrator 技能，实时跟踪当前多智能体留言板动态，并在侧边栏生成可视化全景看板 view.html",
+        productivity: "★★★★☆",
+        recommendation: "【基座可视】让黑盒的多 Agent 协作过程变得透明直观。"
+      },
+      {
+        id: "sk-permissioned-github",
+        group: "builtin",
+        status: "active",
+        name: "permissioned-github",
+        title: "受控安全 GitHub 交互与权限审查规范",
+        plugin: "系统内置 (Builtin)",
+        icon: "🐙",
+        desc: "规范智能体通过官方 `gh` CLI 及标准 Git HTTPS 协议操作 GitHub（PR、Issue、代码提交等）。严格执行安全沙箱权限受控机制，当涉及敏感推送或未授权操作时，主动向用户发起格式化权限确认，防止代码泄露或误推。",
+        scenarios: [
+          "安全地检索 GitHub 上的 Pull Request 与 Issue",
+          "受权限受控地创建 PR 并进行代码审查交互"
+        ],
+        example: "请基于 permissioned-github 技能，通过官方 gh CLI 安全检查当前仓库 #12 号 PR 的改动并生成安全报告",
+        productivity: "★★★★★",
+        recommendation: "【基座安全】保障与 GitHub 交互时的代码安全与合规权限审批。"
+      },
+      {
+        id: "sk-run-workflow",
+        group: "builtin",
+        status: "active",
+        name: "run-workflow",
+        title: "动态 Python 工作流多 Agent 编排引擎",
+        plugin: "系统内置 (Builtin)",
+        icon: "⚙️",
+        desc: "提供通过 Python 脚本（配合 `agent`, `parallel`, `pipeline`, `phase` 等内置原语）直接编排多智能体流水线的能力。适用于需要按阶段对大量文件执行批量扇出（Fan-out）、多角度分析及结果聚合汇总的高阶自动化场景。",
+        scenarios: [
+          "需要对工作区内几十个文件进行并行批量转换与质量检查",
+          "编写固定步骤的自动化发版或多阶段 CI/CD 流水线脚本"
+        ],
+        example: "请使用 run-workflow 技能，编写一段 Python 流水线脚本，使用 parallel 原语并行审核 src/ 目录下的所有文件",
+        productivity: "★★★★☆",
+        recommendation: "【基座引擎】比纯对话式交互更精密受控的脚本化工作流引擎。"
+      },
+      {
+        id: "sk-antigravity-guide",
+        group: "builtin",
+        status: "active",
+        name: "antigravity-guide",
+        title: "官方全景知识库与站点地图",
+        plugin: "系统内置 (Builtin)",
+        icon: "📖",
+        desc: "Antigravity 官方百科全书，涵盖 CLI (agy)、IDE 2.0、Python SDK、快捷键及工作机制。",
+        scenarios: ["查询快捷键映射", "查阅系统命令参数与环境规范"],
+        example: "请查阅 antigravity-guide 技能，列出 Antigravity CLI (agy) 在无头模式下执行任务的所有参数",
+        productivity: "★★★★★",
+        recommendation: "【系统基座，必须保留】官方第一知识源。"
+      },
+      {
+        id: "sk-generative_ui",
+        group: "builtin",
+        status: "active",
+        name: "generative_ui",
+        title: "生成式富交互 UI 与看板渲染",
+        plugin: "系统内置 (Builtin)",
+        icon: "🎨",
+        desc: "指导 AI 在对话内或独立工件中输出主题自适应的交互式 HTML 小部件、动态图表、数据报表和单页原型。",
+        scenarios: ["让 AI 输出带图表、筛选、复制按钮的可视化报告", "生成美观的单页小工具让用户直接在浏览器把玩"],
+        example: "请调用 generative_ui 技能，为这组数据制作一个自适应深浅色主题的交互式 HTML 看板",
+        productivity: "★★★★★",
+        recommendation: "【极度推荐保留】对于不懂代码的用户，能看懂交互界面才是最大生产力。"
+      },
+      {
+        id: "sk-agy-customizations",
+        group: "builtin",
+        status: "active",
+        name: "agy-customizations",
+        title: "自定义系统指南与规范",
+        plugin: "系统内置 (Builtin)",
+        icon: "⚙️",
+        desc: "指导 AI 正确编写技能 (SKILL.md)、规则 (Rule)、插件 (Plugin)、Hooks 与 MCP 配置。",
+        scenarios: ["指导 AI 正确创建新的技能或规则文件", "配置自定义 MCP 服务器"],
+        example: "请基于 agy-customizations 规范，为我编写一个标准的自定义代码审查技能 SKILL.md 模板",
+        productivity: "★★★★★",
+        recommendation: "【系统基座，必须保留】保证 AI 生成的技能合规可用。"
+      },
+      {
+        id: "sk-automation",
+        group: "builtin",
+        status: "active",
+        name: "automation",
+        title: "自动化后台任务向导",
+        plugin: "系统内置 (Builtin)",
+        icon: "🤖",
+        desc: "交互式设计和创建后台计划自动化任务，支撑 /automation 命令。",
+        scenarios: ["设计周期性自动运行脚本", "配置后台定时任务向导"],
+        example: "请调用 automation 技能，引导我配置一个每天上午 9 点自动归档文件的后台定时任务",
+        productivity: "★★★★☆",
+        recommendation: "【系统基座，保留】后台自动化向导。"
+      },
+      {
+        id: "sk-plugin",
+        group: "builtin",
+        status: "active",
+        name: "plugin",
+        title: "插件生态管理向导",
+        plugin: "系统内置 (Builtin)",
+        icon: "🔌",
+        desc: "用于安装、启用、禁用、卸载和打包插件（Plugins）的核心控制器。",
+        scenarios: ["禁用冗余插件以瘦身", "安装社区或官方新插件"],
+        example: "/plugin disable data-agent-kit-plugin",
+        productivity: "★★★★★",
+        recommendation: "【系统基座，必须保留】插件开关与管理基石。"
+      },
+      {
+        id: "sk-ui-extension",
+        group: "builtin",
+        status: "active",
+        name: "ui-extension",
+        title: "侧边栏 UI 扩展面板开发",
+        plugin: "系统内置 (Builtin)",
+        icon: "🗂️",
+        desc: "开发和运行在 Antigravity 侧边栏渲染的 Node.js 交互式 Web 扩展面板。",
+        scenarios: ["定制侧边栏常驻工具面板"],
+        example: "请使用 ui-extension 技能，为当前工作区开发一个常驻在 Antigravity 侧边栏的实时状态小面板",
+        productivity: "★★★☆☆",
+        recommendation: "【系统基座，保留】侧边栏扩展支持。"
+      },
+      {
+        id: "sk-ui-plugin-nav",
+        group: "builtin",
+        status: "active",
+        name: "ui-plugin-navigation",
+        title: "UI 扩展一键快捷导航",
+        plugin: "系统内置 (Builtin)",
+        icon: "🧭",
+        desc: "在对话中生成一键快捷按钮，方便用户快速呼出侧边栏插件界面。",
+        scenarios: ["启用插件后快速弹出快捷打开按钮"],
+        example: "请调用 ui-plugin-navigation 技能，在当前聊天中生成打开侧边栏扩展的一键快捷入口",
+        productivity: "★★★★☆",
+        recommendation: "【系统基座，保留】快捷导航。"
+      },
+      {
+        id: "sk-migrate-workflows",
+        group: "builtin",
+        status: "active",
+        name: "migrate-workflows",
+        title: "旧版工作流平滑升级迁移",
+        plugin: "系统内置 (Builtin)",
+        icon: "🔄",
+        desc: "将旧版 Antigravity 工作流自动升级为现代标准 SKILL.md。",
+        scenarios: ["老旧项目升级到 2.0+ 架构"],
+        example: "请运行 migrate-workflows 技能，扫描并将当前工作区的旧版工作流文件自动升级为标准 SKILL.md",
+        productivity: "★★★☆☆",
+        recommendation: "【系统基座，保留】版本兼容工具。"
+      },
+
+      // ====== 🔌 本机 MCP 服务 (防失误规范版) ======
+      {
+        id: "mcp-polylogue",
+        group: "mcp",
+        status: "active",
+        name: "MCP: polylogue",
+        title: "全能会话历史记忆与智能中枢",
+        plugin: "本机全局配置 (mcp_config.json)",
+        icon: "🧠",
+        desc: "本机最核心的超级 MCP 服务！提供 50+ 个专属工具，负责多会话长时记忆索引、历史方案快速召回、智能断点恢复、死锁检测与工具开销审计。",
+        scenarios: [
+          "长耗时任务中断后，让 AI 自动读取历史进度继续跑",
+          "在全新对话中跨会话调取上个月讨论过的方案结论",
+          "排查 AI 智能体为什么会陷入循环死锁 (find_stuck_sessions)"
+        ],
+        example: "请使用 polylogue MCP 工具库，检索我历史会话中关于“权限认证与JWT”的所有讨论记录与最终结论",
+        productivity: "★★★★★",
+        recommendation: "【🟢 本机全局主力】极高生产力！AI 跨会话长时记忆与审计的坚实后盾。"
+      },
+      {
+        id: "mcp-gemini-docs",
+        group: "mcp",
+        status: "active",
+        name: "MCP: gemini-api-docs",
+        title: "Google Gemini 官方权威在线文档库",
+        plugin: "gemini-api 插件",
+        icon: "🌐",
+        desc: "直连 Google 官方文档云端服务，提供实时更新的 Gemini API 与最新 SDK 权威文档搜索与代码段提取，彻底消除 AI 对老旧 API 的幻觉。",
+        scenarios: [
+          "实时查询 Gemini 2.5 / 3.0 最新的 API 调用参数与最佳实践",
+          "提取 Google 官方最新推荐的结构化输出 (Structured Output) 示例"
+        ],
+        example: "请调用 gemini-api-docs MCP 中的 gemini_search_docs 工具，检索 Google 官方最新推荐的 Gemini 2.5 结构化输出代码范例",
+        productivity: "★★★★★",
+        recommendation: "【🟢 官方云端活跃】极高价值！确保 AI 永远掌握 Google 最新技术规格。"
+      },
+      {
+        id: "mcp-dart",
+        group: "mcp",
+        status: "disabled",
+        name: "MCP: dart-mcp-server",
+        title: "Dart 语言分析与代码检查服务",
+        plugin: "flutter 插件 (当前已禁用)",
+        icon: "🎯",
+        desc: "【已随插件停用】调用本地 dart 命令行启动的 MCP 服务，用于对 Dart 代码执行实时语法静态分析与错误诊断。",
+        scenarios: ["在 IDE 中实时捕获 Dart 语法错误与变量类型推断问题"],
+        example: "请调用 dart-mcp-server 工具，对当前 lib/main.dart 执行语法静态分析并报告警告",
+        productivity: "★☆☆☆☆",
+        recommendation: "【🔴 已停用】已随 flutter 插件安全停用，非移动开发无需加载。"
+      },
+      {
+        id: "mcp-dak-notebook",
+        group: "mcp",
+        status: "disabled",
+        name: "MCP: dak-notebook",
+        title: "Jupyter Notebook 智能数据分析探索",
+        plugin: "data-agent-kit-plugin (当前已禁用)",
+        icon: "📓",
+        desc: "【已随插件停用】基于 Node.js 驱动的 Notebook 探索服务，让 AI 可以直接读取和操作 .ipynb 数据科学笔记本。",
+        scenarios: ["读取 Jupyter Notebook 中的数据图表与单元格输出"],
+        example: "请调用 dak-notebook MCP 读取并分析当前 data_analysis.ipynb 笔记本中的各单元格输出",
+        productivity: "★★☆☆☆",
+        recommendation: "【🔴 已停用】已随 data-agent-kit 停用，平时用 Python 脚本更简单。"
+      },
+      {
+        id: "mcp-dak-viz",
+        group: "mcp",
+        status: "disabled",
+        name: "MCP: dak-viz",
+        title: "谷歌云数据可视化探索代理",
+        plugin: "data-agent-kit-plugin (当前已禁用)",
+        icon: "📈",
+        desc: "【已随插件停用】专门生成针对云端大数据集的可视化图表与数据看板。",
+        scenarios: ["将海量数据库查询结果直接渲染为多维图表"],
+        example: "请调用 dak-viz MCP 为当前查询结果生成多维趋势折线图",
+        productivity: "★★☆☆☆",
+        recommendation: "【🔴 已停用】已停用。本地直接用 generative_ui 渲染网页更简单！"
+      },
+      {
+        id: "mcp-dak-bigquery",
+        group: "mcp",
+        status: "disabled",
+        name: "MCP: dak-bigquery",
+        title: "谷歌云 BigQuery 数仓远程网关",
+        plugin: "data-agent-kit-plugin (当前已禁用)",
+        icon: "🗄️",
+        desc: "【已随插件停用】通过 Google Cloud 官方 MCP 代理隧道直连企业 BigQuery 数据仓库，支持执行远程 SQL 查询。",
+        scenarios: ["向谷歌云企业数据仓库发送超大规模 SQL 分析指令"],
+        example: "请调用 dak-bigquery MCP 向云端提交查询语句：SELECT * FROM users LIMIT 10",
+        productivity: "★☆☆☆☆",
+        recommendation: "【🔴 已停用】需企业付费 GCP 账号，已安全禁用，消除鉴权报错。"
+      },
+      {
+        id: "mcp-dak-spark",
+        group: "mcp",
+        status: "disabled",
+        name: "MCP: dak-spark",
+        title: "谷歌云 Dataproc Spark 分布式代理",
+        plugin: "data-agent-kit-plugin (当前已禁用)",
+        icon: "⚡",
+        desc: "【已随插件停用】直连谷歌云 Dataproc 分布式集群，监控 Spark 作业日志与集群健康度。",
+        scenarios: ["监控数百台服务器组成的云端 Spark 计算作业状态"],
+        example: "请调用 dak-spark MCP 检查当前云端 Spark 分布式集群的作业状态与内存占用",
+        productivity: "★☆☆☆☆",
+        recommendation: "【🔴 已停用】纯企业级计算运维，个人生产力零意义，已安全停用。"
+      },
+      {
+        id: "mcp-dak-dbs",
+        group: "mcp",
+        status: "disabled",
+        name: "MCP: dak-databases 群",
+        title: "CloudSQL / Spanner / GCS 云存储代理群",
+        plugin: "data-agent-kit-plugin (当前已禁用)",
+        icon: "☁️",
+        desc: "【已随插件停用】包含 dak-cloudsql, dak-spanner, dak-gcs, dak-alloydb, dak-bigtable 等多个针对 Google Cloud 专属云资源的远程 MCP 代理端点。",
+        scenarios: ["远程管理云端 MySQL、PostgreSQL 以及 GCS 对象存储桶"],
+        example: "请调用 dak-gcs MCP 检查存储桶 gs://my-bucket 的访问控制列表与安全规则",
+        productivity: "★☆☆☆☆",
+        recommendation: "【🔴 已停用】整包禁用已成功释放，避免向云端发送空鉴权请求。"
+      },
+
+      // ====== 📊 办公与个人生产力全家桶 (防失误规范版) ======
+      {
+        id: "sk-gsheets",
+        group: "office",
+        status: "active",
+        name: "gsheets",
+        title: "Google 表格智能读写与分析",
+        plugin: "gsheets",
+        icon: "📊",
+        desc: "智能操作 Google Sheets：自动填充公式、批量修改单元格、生成数据透视表、导入导出 CSV。无需写任何公式代码。",
+        scenarios: ["让 AI 自动分析表格里的账单或数据", "批量合并多个表格并计算平均值与汇总"],
+        example: "请使用 gsheets 技能，读取当前表格中的销售数据，统计本月销售总额并输出透视分析",
+        productivity: "★★★★★",
+        recommendation: "【强烈保留 · 办公神器】对非开发人员来说，操作表格是最大刚需！"
+      },
+      {
+        id: "sk-gdocs",
+        group: "office",
+        status: "active",
+        name: "gdocs",
+        title: "Google 文档智能写作与排版",
+        plugin: "gdocs",
+        icon: "📝",
+        desc: "创建、编辑、排版 Google Docs 文档，支持插入表格、智能芯片、Markdown 格式自动转换。",
+        scenarios: ["草拟方案说明并自动生成 Google 文档", "提取长文档的核心摘要与行动项"],
+        example: "请使用 gdocs 技能，将上述系统重构方案整理成排版规范的 Google 文档并保存到我的云端",
+        productivity: "★★★★★",
+        recommendation: "【强烈保留 · 办公神器】日常办公撰写长文文档的核心工具。"
+      },
+      {
+        id: "sk-gdrive",
+        group: "office",
+        status: "active",
+        name: "gdrive",
+        title: "Google 云端硬盘文件管理",
+        plugin: "gdrive",
+        icon: "📁",
+        desc: "搜索、下载、上传、重命名、整理 Google Drive 云盘文件，检测权限与历史变动。",
+        scenarios: ["快速在云端硬盘查找包含某关键词的文件", "自动备份工件到云端硬盘"],
+        example: "请使用 gdrive 技能，在我的 Google 云端硬盘中搜索最近 7 天内修改过的所有 PPT 汇报文件",
+        productivity: "★★★★★",
+        recommendation: "【强烈保留】云盘文件检索与同步中枢。"
+      },
+      {
+        id: "sk-gcalendar",
+        group: "office",
+        status: "active",
+        name: "gcalendar",
+        title: "Google 日历日程智能管理",
+        plugin: "gcalendar",
+        icon: "📅",
+        desc: "智能读取、创建、改期日程，检测会议冲突，设置免打扰专注时间。",
+        scenarios: ["根据邮件内容自动在日历预约会议", "查询本周的日程安排空闲时段"],
+        example: "请使用 gcalendar 技能，帮我在明天下午 3 点安排一个小时的“项目架构评审会”并设置提前提醒",
+        productivity: "★★★★☆",
+        recommendation: "【推荐保留】贴身时间管理秘书。"
+      },
+      {
+        id: "sk-gslides",
+        group: "office",
+        status: "active",
+        name: "gslides",
+        title: "Google 幻灯片 PPT 智能制作",
+        plugin: "gslides",
+        icon: "📽️",
+        desc: "阅读、创建、更新 Google Slides 演示文稿，草拟演示大纲与内容排版。",
+        scenarios: ["根据文章提炼要点并生成 PPT 大纲幻灯片", "更新演示文稿内容"],
+        example: "请使用 gslides 技能，根据上述报告提纲自动创建 5 页版式美观的 Google Slides 演示文稿",
+        productivity: "★★★★☆",
+        recommendation: "【推荐保留】汇报制作必备。"
+      },
+
+      // ====== 🌐 Web前端与浏览器增强 (防失误规范版) ======
+      {
+        id: "sk-chrome-devtools",
+        group: "web",
+        status: "active",
+        name: "chrome-devtools",
+        title: "Chrome DevTools 浏览器深度控制",
+        plugin: "chrome-devtools-plugin",
+        icon: "🖥️",
+        desc: "通过 MCP 协议深入控制 Chrome 浏览器，支持自动化页面操作、网络请求捕获、控制台报错诊断。",
+        scenarios: ["让 AI 打开网页测试操作", "排查网页为何加载不出内容或报错"],
+        example: "请调用 chrome-devtools 技能，在浏览器中打开 http://localhost:3000 并检查控制台报错与网络耗时",
+        productivity: "★★★★★",
+        recommendation: "【强烈保留】AI 操作网页与看懂浏览器界面的手眼系统。"
+      },
+      {
+        id: "sk-modern-web-guidance",
+        group: "web",
+        status: "active",
+        name: "modern-web-guidance",
+        title: "现代 Web 标准与 CSS 新特性指南",
+        plugin: "modern-web-guidance-plugin",
+        icon: "🌐",
+        desc: "提供 2025-2026 最新 Web 规范（View Transitions 动画、Popover API、CSS :has、响应式容器查询等），防止写出陈旧过时代码。",
+        scenarios: ["让 AI 制作网页时使用现代化、丝滑轻量的官方原生特性，不引入冗余库"],
+        example: "请基于 modern-web-guidance 规范，使用纯原生 CSS 与 Popover API 实现平滑抽屉展开效果",
+        productivity: "★★★★★",
+        recommendation: "【强烈保留】保证 AI 写的网页是最新潮流且轻快流畅的。"
+      },
+      {
+        id: "sk-chrome-extensions",
+        group: "web",
+        status: "active",
+        name: "chrome-extensions",
+        title: "Chrome 浏览器插件开发指南",
+        plugin: "modern-web-guidance-plugin",
+        icon: "🧩",
+        desc: "按照 Manifest V3 官方最佳实践编写 Chrome 插件（Popup、Side Panel、Content Script）。",
+        scenarios: ["非程序员想让 AI 帮自己写一个专属的 Chrome 浏览器小插件"],
+        example: "请调用 chrome-extensions 技能，按照 Manifest V3 规范编写一个一键提取网页所有高清大图的浏览器插件",
+        productivity: "★★★★★",
+        recommendation: "【强烈保留】小白通过 AI 最容易做出实际实用工具的领域！"
+      },
+      {
+        id: "sk-a11y-debugging",
+        group: "web",
+        status: "active",
+        name: "a11y-debugging",
+        title: "无障碍访问与语义化检查",
+        plugin: "chrome-devtools-plugin",
+        icon: "♿",
+        desc: "检查 HTML 语义化、键盘导航、对比度与屏幕阅读器无障碍支持。",
+        scenarios: ["检查生成的网页是否规范合规"],
+        example: "请调用 a11y-debugging 技能，全面审计当前页面的键盘导航可达性与文字色彩对比度",
+        productivity: "★★★★☆",
+        recommendation: "【推荐保留】网页规范性保障。"
+      },
+      {
+        id: "sk-debug-optimize-lcp",
+        group: "web",
+        status: "active",
+        name: "debug-optimize-lcp",
+        title: "网页加载速度与 LCP 性能优化",
+        plugin: "chrome-devtools-plugin",
+        icon: "⚡",
+        desc: "利用 DevTools 诊断核心网页指标（Core Web Vitals），提升页面秒开速度。",
+        scenarios: ["排查网页为什么加载缓慢"],
+        example: "请调用 debug-optimize-lcp 技能，抓取当前网页的性能瀑布流并诊断 LCP 核心首屏耗时瓶颈",
+        productivity: "★★★★☆",
+        recommendation: "【推荐保留】优化页面速度。"
+      },
+      {
+        id: "sk-memory-leak-debugging",
+        group: "web",
+        status: "active",
+        name: "memory-leak-debugging",
+        title: "JavaScript 内存泄漏排查",
+        plugin: "chrome-devtools-plugin",
+        icon: "🧹",
+        desc: "诊断 Web 应用中的内存占用过高与 OOM 崩溃问题。",
+        scenarios: ["长时间运行网页后变卡排查"],
+        example: "请调用 memory-leak-debugging 技能，获取当前页面的 Heap 快照并排查未注销的全局监听器",
+        productivity: "★★★☆☆",
+        recommendation: "【推荐保留】排查卡顿问题。"
+      },
+      {
+        id: "sk-troubleshooting",
+        group: "web",
+        status: "active",
+        name: "troubleshooting",
+        title: "DevTools 连接故障排查",
+        plugin: "chrome-devtools-plugin",
+        icon: "🔧",
+        desc: "当 Chrome DevTools 协议连接断开或无法附加目标时的自愈修复技能。",
+        scenarios: ["浏览器智能体连接不上时自动排查"],
+        example: "请调用 troubleshooting 技能，排查当前 Chrome DevTools 协议端口连接超时的根本原因并尝试重连",
+        productivity: "★★★★☆",
+        recommendation: "【推荐保留】DevTools 底层自愈保障。"
+      },
+
+      // ====== ✨ AI 与 Gemini 原生开发 (防失误规范版) ======
+      {
+        id: "sk-gemini-api-dev",
+        group: "ai",
+        status: "active",
+        name: "gemini-api-dev",
+        title: "Gemini 官方统一 SDK 接入开发",
+        plugin: "gemini-api",
+        icon: "✨",
+        desc: "接入官方最新 google-genai 库，涵盖 Gemini 2.5 / 3.0 模型的多模态推理、结构化输出与智能体调用。",
+        scenarios: ["编写 Python 脚本调用 Gemini 提取信息或做批量任务"],
+        example: "请使用 gemini-api-dev 技能，使用官方最新 google-genai 统一 SDK 编写调用 Gemini 2.5 Flash 的 Python 脚本",
+        productivity: "★★★★★",
+        recommendation: "【必留且已升级】已全面过渡到 2026 统一 SDK 规范。"
+      },
+      {
+        id: "sk-gemini-live-api-dev",
+        group: "ai",
+        status: "active",
+        name: "gemini-live-api-dev",
+        title: "Gemini Live 实时音视频流式交互",
+        plugin: "gemini-api",
+        icon: "🎙️",
+        desc: "开发支持 WebSocket 双向实时音频/视频互动的超低延迟 AI 语音应用。",
+        scenarios: ["构建实时语音对话助手", "实时摄像头视频流解读"],
+        example: "请使用 gemini-live-api-dev 技能，基于 WebSocket 与 Gemini Live API 构建低延迟双向语音对话脚本",
+        productivity: "★★★★★",
+        recommendation: "【高价值保留】多模态实时交互的前沿核心。"
+      },
+      {
+        id: "sk-gemini-omni-flash-api",
+        group: "ai",
+        status: "active",
+        name: "gemini-omni-flash-api",
+        title: "Gemini Omni 视频逐帧生成与编辑",
+        plugin: "gemini-api",
+        icon: "🎬",
+        desc: "利用 Gemini Omni Flash 模型进行文本生视频、首尾帧过渡及视频局部智能重绘。",
+        scenarios: ["让 AI 自动生成短视频片段或动画过渡"],
+        example: "请使用 gemini-omni-flash-api 技能，使用 gemini-omni-1.2-flash 模型为两张图片生成首尾帧过渡视频",
+        productivity: "★★★★☆",
+        recommendation: "【推荐保留】多媒体生成利器。"
+      },
+      {
+        id: "sk-google-antigravity-sdk",
+        group: "ai",
+        status: "active",
+        name: "google-antigravity-sdk",
+        title: "Google Antigravity 智能体官方 SDK",
+        plugin: "google-antigravity-sdk",
+        icon: "🧬",
+        desc: "设计、实现和调度 Antigravity 自主智能体及多智能体系统的核心 SDK 指南。",
+        scenarios: ["编写 Python 代码批量驱动 Antigravity 智能体自动跑任务"],
+        example: "请基于 google-antigravity-sdk 技能，编写 Python 代码初始化一个具备代码审查与终端执行权限的 Antigravity 子智能体",
+        productivity: "★★★★★",
+        recommendation: "【必留】系统核心智能体编程指南。"
+      },
+
+      // ====== ☁️ Firebase 云服务与全栈 (防失误规范版) ======
+      {
+        id: "sk-fb-hosting",
+        group: "firebase",
+        status: "active",
+        name: "firebase-hosting-basics",
+        title: "Firebase 静态网站极速免费部署",
+        plugin: "firebase",
+        icon: "☁️",
+        desc: "将 AI 编写的网页一键免费发布到公网，获得全球 CDN 加速和免费 HTTPS 域名。",
+        scenarios: ["AI 写了个小工具网页，想发给朋友在线使用"],
+        example: "请使用 firebase-hosting-basics 技能，将当前 public 静态网页目录一键部署至 Firebase Hosting",
+        productivity: "★★★★☆",
+        recommendation: "【推荐保留】小白最容易把网页发布上线的免费托管平台。"
+      },
+      {
+        id: "sk-fb-auth",
+        group: "firebase",
+        status: "active",
+        name: "firebase-auth-basics",
+        title: "Firebase 用户登录与权限鉴权",
+        plugin: "firebase",
+        icon: "🔐",
+        desc: "为应用快速增加 Google 一键登录、邮箱验证码登录功能。",
+        scenarios: ["让小工具支持用户注册与登录"],
+        example: "请使用 firebase-auth-basics 技能，为当前网页增加 Google 账号一键登录与状态校验逻辑",
+        productivity: "★★★★☆",
+        recommendation: "【按需保留】用户登录服务。"
+      },
+      {
+        id: "sk-fb-firestore",
+        group: "firebase",
+        status: "active",
+        name: "firebase-firestore",
+        title: "Firestore 云端实时无服务器数据库",
+        plugin: "firebase",
+        icon: "🗄️",
+        desc: "无需自建服务器即可存储数据并实现多端实时自动同步。",
+        scenarios: ["存储用户的笔记、收藏夹或配置数据"],
+        example: "请使用 firebase-firestore 技能，将用户提交的书签数据持久化写入 Firestore 云端集合中",
+        productivity: "★★★★☆",
+        recommendation: "【按需保留】小白写全栈必备无服务器数据库。"
+      },
+      {
+        id: "sk-fb-other",
+        group: "firebase",
+        status: "active",
+        name: "firebase 进阶家族 (9项)",
+        title: "Rules安全规则/DataConnect/AppHosting/Crashlytics等",
+        plugin: "firebase",
+        icon: "📦",
+        desc: "包含 firebase-basics, firestore-rules-creation, firebase-security-rules-auditor, firebase-data-connect, firebase-app-hosting-basics, firebase-ai-logic-basics, firebase-crashlytics, firebase-remote-config-basics, extension-to-functions-codebase。",
+        scenarios: ["构建更复杂的 Firebase 商业级应用"],
+        example: "请使用 firestore-rules-creation 技能，为用户集合编写仅允许本人读写、防止数据越权的安全规则",
+        productivity: "★★★☆☆",
+        recommendation: "【按需选留】若平时不碰 Firebase 可直接整体关闭该插件。"
+      },
+
+      // ====== 🚫 已禁用的 3 个插件：详细说明完整保留 ======
+      {
+        id: "dis-gcp-bigquery",
+        group: "disabled",
+        status: "disabled",
+        name: "BigQuery 数仓系列 (6项)",
+        title: "谷歌云海量数据分析与图计算",
+        plugin: "data-agent-kit-plugin (已禁用)",
+        icon: "🗄️",
+        desc: "【当前已停用 · 说明保留】包含 bigquery-sql, bigquery-ai-ml, bigquery-bigframes, bigquery-data-transfer-service, bigquery-graph-author, bigquery-graph-query。专为 TB/PB 级企业数仓打造。",
+        scenarios: ["在谷歌云上执行千万级跨表聚合查询与图神经网络挖掘"],
+        example: "请使用 bigquery-sql 技能编写属性图 GQL 跨表查询语句（需先执行 /plugin enable data-agent-kit-plugin）",
+        productivity: "★☆☆☆☆",
+        recommendation: "【已安全停用】需企业付费 GCP 账号。已为您成功停用，消除了报错风险！"
+      },
+      {
+        id: "dis-gcp-spark",
+        group: "disabled",
+        status: "disabled",
+        name: "Spark & Dataproc 系列 (4项)",
+        title: "分布式大规模计算集群",
+        plugin: "data-agent-kit-plugin (已禁用)",
+        icon: "🔥",
+        desc: "【当前已停用 · 说明保留】包含 gcp-spark, gcp-spark-troubleshooting, gcp-managed-spark-upgrades, federate-lakehouse-catalog。管理企业 Spark 分布式集群与 Iceberg 数据湖。",
+        scenarios: ["维护数百台云服务器组成的企业大数据计算集群"],
+        example: "请使用 gcp-spark 技能分析 PySpark 分布式计算任务的内存溢出 OOM 崩溃日志（需启用该插件）",
+        productivity: "★☆☆☆☆",
+        recommendation: "【已安全停用】纯企业级基础设施运维，对个人零意义。已成功停用。"
+      },
+      {
+        id: "dis-gcp-airflow",
+        group: "disabled",
+        status: "disabled",
+        name: "Airflow & 管道编排 (7项)",
+        title: "Cloud Composer 与数据管道",
+        plugin: "data-agent-kit-plugin (已禁用)",
+        icon: "⏳",
+        desc: "【当前已停用 · 说明保留】包含 gcp-data-pipelines, gcp-dataflow, gcp-managed-airflow-dag-authoring, gcp-managed-airflow-migrations, gcp-managed-airflow-recommendations, gcp-composer-troubleshooting, gcp-pipeline-orchestration。",
+        scenarios: ["编写和迁移 Apache Airflow DAG 调度工作流"],
+        example: "请使用 gcp-managed-airflow-dag-authoring 技能编写 Airflow 自动化 DAG 脚本（需启用该插件）",
+        productivity: "★☆☆☆☆",
+        recommendation: "【已安全停用】企业级自动化管道，已成功为您停用。"
+      },
+      {
+        id: "dis-gcp-storage",
+        group: "disabled",
+        status: "disabled",
+        name: "Cloud Storage 云存储 (4项)",
+        title: "GCS 企业对象存储与 FUSE 挂载",
+        plugin: "data-agent-kit-plugin (已禁用)",
+        icon: "🪣",
+        desc: "【当前已停用 · 说明保留】包含 google-cloud-storage-basics, google-cloud-storage-bucket-architect, google-cloud-storage-fuse, gcs-security-assessment。",
+        scenarios: ["管理 PB 级企业云存储桶与 POSIX 挂载审计"],
+        example: "请使用 gcs-security-assessment 技能评估 GCS 存储桶的安全合规漏洞（需启用该插件）",
+        productivity: "★☆☆☆☆",
+        recommendation: "【已安全停用】个人文件直接存本地或 Google Drive 即可。"
+      },
+      {
+        id: "dis-gcp-assist",
+        group: "disabled",
+        status: "disabled",
+        name: "GCP 数据辅助工具 (14项)",
+        title: "数据清洗/建模/鉴权/安全防损等",
+        plugin: "data-agent-kit-plugin (已禁用)",
+        icon: "📦",
+        desc: "【当前已停用 · 说明保留】包含 data-autocleaning, dataform-bigquery, dbt-bigquery, discovering-gcp-data-assets, enforcing-resource-attribution, google-cloud-auth-verification, managing-python-dependencies, ml-best-practices, notebook-guidance, resolving-mcp-region-configs, schema-mapping, accidental-data-loss-prevention, bigtable-basics, building-data-apps 等。",
+        scenarios: ["GCP 大数据生态下的辅助校验"],
+        example: "请使用 google-cloud-auth-verification 技能检查 gcloud 认证凭证与资源归属标签（需启用该插件）",
+        productivity: "★☆☆☆☆",
+        recommendation: "【已安全停用】整包禁用已成功释放。"
+      },
+      {
+        id: "dis-flutter-all",
+        group: "disabled",
+        status: "disabled",
+        name: "Flutter 全家族 (15项)",
+        title: "Flutter 手机 App 开发与测试体系",
+        plugin: "flutter (已禁用)",
+        icon: "📱",
+        desc: "【当前已停用 · 说明保留】包含响应式布局、单元测试、覆盖率、Mock、布局排错、JSON 序列化、路由、原生 FFI、静态分析等 15 个专精技能。",
+        scenarios: ["用 Flutter 开发跨平台手机 APP 与移动端调试"],
+        example: "请调用 flutter 插件的布局排错技能分析当前 Widget 边界溢出错误（需启用该插件）",
+        productivity: "★☆☆☆☆",
+        recommendation: "【已安全停用】需配置数 GB 的 Flutter/Android 开发工具包。已成功为您停用！"
+      },
+      {
+        id: "dis-android-cli",
+        group: "disabled",
+        status: "disabled",
+        name: "Android 命令行工具 (1项)",
+        title: "Android 命令行与模拟器控制",
+        plugin: "android-cli-plugin (已禁用)",
+        icon: "🤖",
+        desc: "【当前已停用 · 说明保留】安装与使用 android CLI，管理 AVD 模拟器、截图与无障碍元素分析。",
+        scenarios: ["在本地电脑启动安卓虚拟手机并截图自动化分析"],
+        example: "请调用 android-cli 技能启动指定 AVD 虚拟机并执行截屏（需启用该插件）",
+        productivity: "★☆☆☆☆",
+        recommendation: "【已安全停用】非专业安卓开发者无需运行本地虚拟机。已成功停用。"
+      }
+    ];
+
+    let currentGroup = 'all';
+    let currentStatus = 'all';
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isDark = html.classList.contains('dark');
+      if (isDark) {
+        html.classList.remove('dark');
+        html.classList.add('light');
+        document.getElementById('theme-icon').textContent = '🌙';
+        document.getElementById('theme-text').textContent = '切换深色';
+      } else {
+        html.classList.remove('light');
+        html.classList.add('dark');
+        document.getElementById('theme-icon').textContent = '☀️';
+        document.getElementById('theme-text').textContent = '切换浅色';
+      }
+    }
+
+    function setFilter(type, val) {
+      if (type === 'group') {
+        currentGroup = val;
+        document.querySelectorAll('.grp-btn').forEach(b => {
+          if (b.dataset.g === val) {
+            b.className = "grp-btn px-3 py-1.5 rounded-lg font-bold bg-blue-600 text-white shadow-sm";
+          } else {
+            b.className = "grp-btn px-3 py-1.5 rounded-lg font-bold text-[var(--text-muted)] bg-[var(--bg-card-subtle)] border border-[var(--border-color)] hover:border-blue-400";
+          }
+        });
+      } else {
+        currentStatus = val;
+        document.querySelectorAll('.stat-btn').forEach(b => {
+          if (b.dataset.s === val) {
+            b.classList.add('ring-2', 'ring-blue-500');
+          } else {
+            b.classList.remove('ring-2', 'ring-blue-500');
+          }
+        });
+      }
+      applyFilters();
+    }
+
+    function applyFilters() {
+      const q = document.getElementById('search-input').value.toLowerCase().trim();
+      let res = allData;
+
+      if (currentGroup !== 'all') {
+        res = res.filter(x => x.group === currentGroup);
+      }
+      if (currentStatus !== 'all') {
+        res = res.filter(x => x.status === currentStatus);
+      }
+      if (q) {
+        res = res.filter(x => 
+          x.name.toLowerCase().includes(q) ||
+          x.title.toLowerCase().includes(q) ||
+          x.desc.toLowerCase().includes(q) ||
+          x.plugin.toLowerCase().includes(q) ||
+          x.recommendation.toLowerCase().includes(q) ||
+          x.example.toLowerCase().includes(q)
+        );
+      }
+
+      renderCards(res);
+    }
+
+    function renderCards(items) {
+      const el = document.getElementById('cards-container');
+      el.innerHTML = '';
+
+      if (items.length === 0) {
+        el.innerHTML = `
+          <div class="col-span-full py-16 text-center text-[var(--text-muted)]">
+            <p class="text-4xl mb-2">🔍</p>
+            <p class="text-sm font-bold">未找到匹配的功能或服务，请切换上方分类或清除搜索词</p>
+          </div>
+        `;
+        return;
+      }
+
+      items.forEach(item => {
+        let statusBadge = "";
+        let borderClass = "border-[var(--border-color)]";
+        
+        if (item.status === 'active') {
+          statusBadge = `<span class="badge bg-emerald-100 text-emerald-800 border border-emerald-300 dark:bg-emerald-950 dark:text-emerald-300 dark:border-emerald-700">🟢 当前启用</span>`;
+        } else {
+          statusBadge = `<span class="badge bg-rose-100 text-rose-800 border border-rose-300 dark:bg-rose-950 dark:text-rose-300 dark:border-rose-700">🔴 本机已禁用</span>`;
+          borderClass = "border-rose-300 dark:border-rose-900/60";
+        }
+
+        let formatTypeLabel = "一键直达指令 / 提示词";
+        if (item.group === 'cmd') formatTypeLabel = "⚡ 斜杠指令格式（直接发送）";
+        else if (item.group === 'mcp') formatTypeLabel = "🔌 MCP 工具调用提示词（直接发送）";
+        else if (item.group === 'builtin') formatTypeLabel = "🏛️ 内置技能调用提示词（直接发送）";
+
+        const card = document.createElement('div');
+        card.className = `bg-[var(--bg-card)] border-2 ${borderClass} rounded-2xl p-5 shadow-sm hover:shadow-md hover:border-blue-500 transition-all flex flex-col justify-between space-y-3.5 group`;
+
+        card.innerHTML = `
+          <div class="space-y-3">
+            <!-- 头部 -->
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="text-2xl p-2 rounded-xl bg-[var(--bg-card-subtle)] border border-[var(--border-color)]">${item.icon}</span>
+                <div>
+                  <h3 class="font-mono font-black text-sm md:text-base text-[var(--text-main)] group-hover:text-blue-600 dark:group-hover:text-blue-400 transition">
+                    ${item.name}
+                  </h3>
+                  <div class="text-[11px] font-bold text-[var(--text-subtle)]">${item.title}</div>
+                </div>
+              </div>
+              <div>${statusBadge}</div>
+            </div>
+
+            <div class="flex items-center gap-2 text-[11px] font-semibold text-[var(--text-subtle)]">
+              <span>归属: <code class="text-blue-700 dark:text-blue-300 font-mono font-bold">${item.plugin}</code></span>
+              <span>·</span>
+              <span>生产力评分: <span class="text-amber-500 font-black">${item.productivity}</span></span>
+            </div>
+
+            <!-- 描述 -->
+            <p class="text-xs text-[var(--text-muted)] leading-relaxed bg-[var(--bg-card-subtle)] p-3 rounded-xl border border-[var(--border-color)] font-medium">
+              ${item.desc}
+            </p>
+
+            <!-- 审计与建议 -->
+            <div class="p-2.5 rounded-xl bg-blue-50/70 border border-blue-200 dark:bg-blue-950/30 dark:border-blue-800/50 text-[11px] leading-relaxed">
+              <span class="font-black text-blue-900 dark:text-blue-300">💡 审计与核心价值：</span>
+              <span class="text-[var(--text-muted)] font-medium">${item.recommendation}</span>
+            </div>
+          </div>
+
+          <!-- 示例代码 -->
+          <div class="pt-2 border-t border-[var(--border-color)] space-y-1.5">
+            <div class="flex items-center justify-between text-[10px] text-[var(--text-subtle)] font-bold uppercase tracking-wider">
+              <span>${formatTypeLabel}</span>
+              <span class="text-blue-600 dark:text-blue-400 font-normal">点击代码可直接选择复制</span>
+            </div>
+            <div class="bg-[var(--code-bg)] text-[var(--code-text)] rounded-lg p-2.5 text-[11px] font-mono select-all break-all overflow-x-auto custom-scrollbar font-medium">
+              ${item.example}
+            </div>
+          </div>
+        `;
+        el.appendChild(card);
+      });
+    }
+
+    // 初始渲染
+    applyFilters();
+  </script>
+</body>
+</html>
