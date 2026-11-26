@@ -10522,5 +10522,20 @@
   "^['\"]?Provides expert guidance for troubleshooting Cloud Composer.*$": "排查 Cloud Composer (Apache Airflow) 及编排管道故障的专业指南。适用于用户要求生成根本原因分析 (RCA)、排查或修复 Composer 环境中失败的管道与 DAG，以及生成 RCA 分析报告。",
   "^['\"]?Primary entry point for building,\\s*managing,\\s*and orchestrating data pipelines.*$": "在 Google Cloud 上构建、管理和编排数据管道的总入口。指导用户根据需求选用 dbt、Dataflow (Apache Beam)、Dataform、Spark (Dataproc Serverless)、BigQuery 数据传输服务 (DTS) 或 Cloud Composer 编排管道，明确需求并消除数据管道创建、更新与运行中的歧义。",
   "Provides workflows to optimize BigQuery environments (capacity planning, editions), storage assets (partitioning, clustering, storage lifecycles, billing models), and SQL queries. Use when optimizing cost, modeling Edition migrations, rightsizing reservations, evaluating logical vs. physical storage, designing table partitioning/clustering, generating table DDL, migrating unpartitioned tables, managing partition expiration, optimizing individual SQL queries, or evaluating acceleration structures (search indexes, materialized views, BI Engine). Do not use for raw usage reporting (use bigquery-observability), query execution plan analysis, error troubleshooting, or diagnosing why a specific job was slow (use bigquery-troubleshooting).": "优化 BigQuery 环境（容量规划、版本）、存储资产（分区、聚类、存储生命周期、计费模型）与 SQL 查询。适用于优化成本、规划版本迁移、合理调整预留槽位、评估逻辑与物理存储、设计表分区/聚类、生成表 DDL、迁移未分区表、管理分区过期、优化单个 SQL 查询，或评估加速结构（搜索索引、物化视图、BI Engine）。不适用于原始用量报告（使用 bigquery-observability）或故障诊断排查（使用 bigquery-troubleshooting）。",
-  "^Provides workflows to optimize BigQuery environments.*$": "优化 BigQuery 环境（容量规划、版本）、存储资产（分区、聚类、存储生命周期、计费模型）与 SQL 查询。适用于优化成本、规划版本迁移、合理调整预留槽位、评估逻辑与物理存储、设计表分区/聚类、生成表 DDL、迁移未分区表、管理分区过期、优化单个 SQL 查询，或评估加速结构（搜索索引、物化视图、BI Engine）。不适用于原始用量报告（使用 bigquery-observability）或故障诊断排查（使用 bigquery-troubleshooting）。"
+  "^Provides workflows to optimize BigQuery environments.*$": "优化 BigQuery 环境（容量规划、版本）、存储资产（分区、聚类、存储生命周期、计费模型）与 SQL 查询。适用于优化成本、规划版本迁移、合理调整预留槽位、评估逻辑与物理存储、设计表分区/聚类、生成表 DDL、迁移未分区表、管理分区过期、优化单个 SQL 查询，或评估加速结构（搜索索引、物化视图、BI Engine）。不适用于原始用量报告（使用 bigquery-observability）或故障诊断排查（使用 bigquery-troubleshooting）。",
+  "Switch models while a turn is running": "对话轮次运行期间切换模型",
+  "switch models while a turn is running": "对话轮次运行期间切换模型",
+  "Fixed an issue where the model selector was locked while a turn was running, preventing you from switching models before sending a /btw side question or follow-up message.": "修复了对话轮次运行期间模型选择器被锁定的问题，该问题此前会导致在发送 /btw 分支提问或追问消息前无法切换模型。",
+  "The selector now stays interactive with a tooltip noting when the change takes effect.": "模型选择器现在保持可交互状态，并带有说明更改何时生效的工具提示。",
+  "The selector now stays interactive with a tooltip noting when the change takes effect": "模型选择器现在保持可交互状态，并带有说明更改何时生效的工具提示。",
+  "Changes take effect on your next message": "更改将在您的下一条消息生效",
+  "Changes take effect on next message": "更改将在下一条消息生效",
+  "Changes take effect on your next turn": "更改将在您的下一轮对话生效",
+  "Changes take effect for the next message": "更改将对下一条消息生效",
+  "Changes take effect for next message": "更改将对下一条消息生效",
+  "Model change takes effect on next message": "模型更改将在下一条消息生效",
+  "Model change takes effect on the next turn": "模型更改将在下一轮对话生效",
+  "Model change takes effect on next turn": "模型更改将在下一轮对话生效",
+  "Takes effect on next message": "将在下一条消息生效",
+  "Takes effect on next turn": "将在下一轮对话生效"
 }
