@@ -2922,6 +2922,174 @@ if (!isRemoteWindow) {
                 "'Provides expert guidance for troubleshooting Cloud Composer (Apache Airflow) and Orchestration pipelines. Use this skill when the user asks to generate Root Cause Analysis (RCA), troubleshoot or fix a failed pipeline, DAG in Composer environment and generate RCA report.'": '排查 Cloud Composer (Apache Airflow) 及编排管道故障的专业指南。适用于用户要求生成根本原因分析 (RCA)、排查或修复 Composer 环境中失败的管道与 DAG，以及生成 RCA 分析报告。',
         "'Primary entry point for building, managing, and orchestrating data pipelines on Google Cloud. Guides users to the appropriate skill for dbt, Dataflow (Apache Beam), Dataform, Spark (Dataproc Serverless), BigQuery Data Transfer Service (DTS) or orchestration pipeline using Cloud Composer. Clarify requirements and resolve ambiguity for creating, updating and running data pipelines.'": '在 Google Cloud 上构建、管理和编排数据管道的总入口。指导用户根据需求选用 dbt、Dataflow (Apache Beam)、Dataform、Spark (Dataproc Serverless)、BigQuery 数据传输服务 (DTS) 或 Cloud Composer 编排管道，明确需求并消除数据管道创建、更新与运行中的歧义。',
                 'Provides workflows to optimize BigQuery environments (capacity planning, editions), storage assets (partitioning, clustering, storage lifecycles, billing models), and SQL queries. Use when optimizing cost, modeling Edition migrations, rightsizing reservations, evaluating logical vs. physical storage, designing table partitioning/clustering, generating table DDL, migrating unpartitioned tables, managing partition expiration, optimizing individual SQL queries, or evaluating acceleration structures (search indexes, materialized views, BI Engine). Do not use for raw usage reporting (use bigquery-observability), query execution plan analysis, error troubleshooting, or diagnosing why a specific job was slow (use bigquery-troubleshooting).': '优化 BigQuery 环境（容量规划、版本）、存储资产（分区、聚类、存储生命周期、计费模型）与 SQL 查询。适用于优化成本、规划版本迁移、合理调整预留槽位、评估逻辑与物理存储、设计表分区/聚类、生成表 DDL、迁移未分区表、管理分区过期、优化单个 SQL 查询，或评估加速结构（搜索索引、物化视图、BI Engine）。不适用于原始用量报告（使用 bigquery-observability）或故障诊断排查（使用 bigquery-troubleshooting）。',
+                'Preview': '预览',
+        'preview': '预览',
+        'PREVIEW': '预览',
+        'Raw': '源码',
+        'raw': '源码',
+        'RAW': '源码',
+        'Markdown Preview': 'Markdown 预览',
+        'markdown preview': 'Markdown 预览',
+        'Raw Markdown': '原始 Markdown',
+        'raw markdown': '原始 Markdown',
+        'Raw text': '原始文本',
+        'raw text': '原始文本',
+        'Raw Text': '原始文本',
+        'Raw code': '源代码',
+        'Raw Code': '源代码',
+        'Formatted': '格式化',
+        'formatted': '格式化',
+        'Rendered': '已渲染',
+        'rendered': '已渲染',
+        'Source': '源码',
+        'source': '源码',
+        'Toggle word wrap': '切换自动换行',
+        'Toggle Word Wrap': '切换自动换行',
+        'toggle word wrap': '切换自动换行',
+        'Word wrap': '自动换行',
+        'Word Wrap': '自动换行',
+        'word wrap': '自动换行',
+        'Word wrap on': '开启自动换行',
+        'Word wrap off': '关闭自动换行',
+        'Word Wrap On': '开启自动换行',
+        'Word Wrap Off': '关闭自动换行',
+        'Wrap lines': '自动换行',
+        'Wrap Lines': '自动换行',
+        'wrap lines': '自动换行',
+        'Toggle line wrap': '切换自动换行',
+        'Toggle Line Wrap': '切换自动换行',
+        'toggle line wrap': '切换自动换行',
+        'Toggle line wrapping': '切换自动换行',
+        'Toggle Line Wrapping': '切换自动换行',
+        'toggle line wrapping': '切换自动换行',
+        'Line wrap': '自动换行',
+        'Line Wrap': '自动换行',
+        'line wrap': '自动换行',
+        'Line wrapping': '自动换行',
+        'Line Wrapping': '自动换行',
+        'line wrapping': '自动换行',
+        'Soft wrap': '软换行',
+        'Soft Wrap': '软换行',
+        'soft wrap': '软换行',
+        'Toggle soft wrap': '切换软换行',
+        'Toggle Soft Wrap': '切换软换行',
+        'toggle soft wrap': '切换软换行',
+        'Toggle text wrap': '切换文本换行',
+        'Toggle Text Wrap': '切换文本换行',
+        'Text wrap': '文本换行',
+        'Text Wrap': '文本换行',
+        'text wrap': '文本换行',
+        'Refresh': '刷新',
+        'refresh': '刷新',
+        'Refresh preview': '刷新预览',
+        'Refresh Preview': '刷新预览',
+        'refresh preview': '刷新预览',
+        'Reload': '重新加载',
+        'reload': '重新加载',
+        'Reload preview': '重新加载预览',
+        'Reload Preview': '重新加载预览',
+        'reload preview': '重新加载预览',
+        'Refresh view': '刷新视图',
+        'Refresh View': '刷新视图',
+        'Reload view': '重新加载视图',
+        'Reload View': '重新加载视图',
+        'Refresh artifact': '刷新工件',
+        'Refresh Artifact': '刷新工件',
+        'Reload artifact': '重新加载工件',
+        'Reload Artifact': '重新加载工件',
+        'Rerun': '重新运行',
+        'rerun': '重新运行',
+        'Re-run': '重新运行',
+        'Outline': '大纲',
+        'outline': '大纲',
+        'Document outline': '文档大纲',
+        'Document Outline': '文档大纲',
+        'document outline': '文档大纲',
+        'Show outline': '显示大纲',
+        'Show Outline': '显示大纲',
+        'show outline': '显示大纲',
+        'Hide outline': '隐藏大纲',
+        'Hide Outline': '隐藏大纲',
+        'hide outline': '隐藏大纲',
+        'Toggle outline': '切换大纲',
+        'Toggle Outline': '切换大纲',
+        'toggle outline': '切换大纲',
+        'Table of contents': '目录',
+        'Table of Contents': '目录',
+        'table of contents': '目录',
+        'Show table of contents': '显示目录',
+        'Show Table of Contents': '显示目录',
+        'Hide table of contents': '隐藏目录',
+        'Hide Table of Contents': '隐藏目录',
+        'Toggle table of contents': '切换目录',
+        'Toggle Table of Contents': '切换目录',
+        'Structure': '结构',
+        'structure': '结构',
+        'Headings': '标题列表',
+        'headings': '标题列表',
+        'More': '更多',
+        'more': '更多',
+        'More actions': '更多操作',
+        'More Actions': '更多操作',
+        'more actions': '更多操作',
+        'More options': '更多选项',
+        'More Options': '更多选项',
+        'more options': '更多选项',
+        'Copy raw': '复制源码',
+        'Copy Raw': '复制源码',
+        'copy raw': '复制源码',
+        'Copy raw markdown': '复制原始 Markdown',
+        'Copy Raw Markdown': '复制原始 Markdown',
+        'Copy markdown': '复制 Markdown',
+        'Copy Markdown': '复制 Markdown',
+        'copy markdown': '复制 Markdown',
+        'Copy content': '复制内容',
+        'Copy Content': '复制内容',
+        'copy content': '复制内容',
+        'Download artifact': '下载工件',
+        'Download Artifact': '下载工件',
+        'download artifact': '下载工件',
+        'Export as Markdown': '导出为 Markdown',
+        'Export as markdown': '导出为 Markdown',
+        'Export as HTML': '导出为 HTML',
+        'Export as html': '导出为 HTML',
+        'Export as PDF': '导出为 PDF',
+        'Export as pdf': '导出为 PDF',
+        'Open in editor': '在编辑器中打开',
+        'Open in Editor': '在编辑器中打开',
+        'open in editor': '在编辑器中打开',
+        'Open in new tab': '在新标签页中打开',
+        'Open in New Tab': '在新标签页中打开',
+        'open in new tab': '在新标签页中打开',
+        'Open in new window': '在新窗口中打开',
+        'Open in New Window': '在新窗口中打开',
+        'open in new window': '在新窗口中打开',
+        'Open in external browser': '在外部浏览器中打开',
+        'Open in External Browser': '在外部浏览器中打开',
+        'open in external browser': '在外部浏览器中打开',
+        'Delete artifact': '删除工件',
+        'Delete Artifact': '删除工件',
+        'delete artifact': '删除工件',
+        'Close side panel': '关闭侧边面板',
+        'Close Side Panel': '关闭侧边面板',
+        'close side panel': '关闭侧边面板',
+        'Close panel': '关闭面板',
+        'Close Panel': '关闭面板',
+        'close panel': '关闭面板',
+        'Collapse side panel': '折叠侧边面板',
+        'Collapse Side Panel': '折叠侧边面板',
+        'Expand side panel': '展开侧边面板',
+        'Expand Side Panel': '展开侧边面板',
+        'Toggle side panel': '切换侧边面板',
+        'Toggle Side Panel': '切换侧边面板',
+        'Toggle right panel': '切换右侧面板',
+        'Toggle Right Panel': '切换右侧面板',
+        'Dock to right': '停靠在右侧',
+        'Dock to Right': '停靠在右侧',
+        'Dock to bottom': '停靠在底部',
+        'Dock to Bottom': '停靠在底部',
+        'Dock panel to right': '将面板停靠在右侧',
+        'Dock panel to bottom': '将面板停靠在底部',
         'Go Back': '后退',
         'Go back': '后退',
         'Go Forward': '前进',
@@ -7325,6 +7493,82 @@ if (!isRemoteWindow) {
         if (/^ONLY for the coordinator of an active \/swarm session/i.test(trimmed)) {
             return leadingSpace + '仅适用于活跃 /swarm 会话的协调器（Coordinator）。供协调器编写内容以便 Swarm UI 的概览（Overview）面板展示蜂群目标、工作分组和截图时间线；在发布任务简报和添加首批工作者前加载。非 /swarm 会话请勿加载。' + trailingSpace;
         }
+        
+        // === Batch 15: Right Panel Buttons & Actions ===
+        // Preview / Raw toggle buttons
+        if (/^Preview$/i.test(trimmed)) {
+            return leadingSpace + '预览' + trailingSpace;
+        }
+        if (/^Raw$/i.test(trimmed)) {
+            return leadingSpace + '源码' + trailingSpace;
+        }
+
+        // Toggle Word Wrap / Line Wrapping (icon ¶⟵)
+        if (/^(?:Toggle\s+)?(?:Word|Line|Text)\s+Wrap(?:p?ing)?(?:\s*\([^)]*\))?$/i.test(trimmed)) {
+            const hasToggle = /^toggle/i.test(trimmed);
+            const shortcutMatch = trimmed.match(/\(([^)]+)\)$/);
+            const shortcut = shortcutMatch ? ' (' + shortcutMatch[1] + ')' : '';
+            return leadingSpace + (hasToggle ? '切换自动换行' : '自动换行') + shortcut + trailingSpace;
+        }
+        if (/^(?:Toggle\s+)?Wrap\s+Lines?(?:\s*\([^)]*\))?$/i.test(trimmed)) {
+            const hasToggle = /^toggle/i.test(trimmed);
+            const shortcutMatch = trimmed.match(/\(([^)]+)\)$/);
+            const shortcut = shortcutMatch ? ' (' + shortcutMatch[1] + ')' : '';
+            return leadingSpace + (hasToggle ? '切换自动换行' : '自动换行') + shortcut + trailingSpace;
+        }
+        if (/^(?:Toggle\s+)?Soft\s+Wrap(?:p?ing)?(?:\s*\([^)]*\))?$/i.test(trimmed)) {
+            const hasToggle = /^toggle/i.test(trimmed);
+            const shortcutMatch = trimmed.match(/\(([^)]+)\)$/);
+            const shortcut = shortcutMatch ? ' (' + shortcutMatch[1] + ')' : '';
+            return leadingSpace + (hasToggle ? '切换软换行' : '软换行') + shortcut + trailingSpace;
+        }
+
+        // Refresh / Reload Preview (icon ↻)
+        if (/^(?:Refresh|Reload)(?:\s+(?:Preview|Artifact|View))?(?:\s*\([^)]*\))?$/i.test(trimmed)) {
+            const isReload = /^reload/i.test(trimmed);
+            const hasPreview = /preview/i.test(trimmed);
+            const hasArtifact = /artifact/i.test(trimmed);
+            const shortcutMatch = trimmed.match(/\(([^)]+)\)$/);
+            const shortcut = shortcutMatch ? ' (' + shortcutMatch[1] + ')' : '';
+            let text = '刷新';
+            if (isReload) text = '重新加载';
+            if (hasPreview) text += '预览';
+            if (hasArtifact) text += '工件';
+            return leadingSpace + text + shortcut + trailingSpace;
+        }
+
+        // Outline / Table of Contents (icon ≡:)
+        if (/^(?:(?:Show|Hide|Toggle)\s+)?(?:Document\s+)?Outline(?:\s*\([^)]*\))?$/i.test(trimmed)) {
+            const isShow = /^show/i.test(trimmed);
+            const isHide = /^hide/i.test(trimmed);
+            const isToggle = /^toggle/i.test(trimmed);
+            const shortcutMatch = trimmed.match(/\(([^)]+)\)$/);
+            const shortcut = shortcutMatch ? ' (' + shortcutMatch[1] + ')' : '';
+            let prefix = '';
+            if (isShow) prefix = '显示';
+            else if (isHide) prefix = '隐藏';
+            else if (isToggle) prefix = '切换';
+            return leadingSpace + (prefix ? prefix + '大纲' : '大纲') + shortcut + trailingSpace;
+        }
+        if (/^(?:(?:Show|Hide|Toggle)\s+)?Table\s+of\s+Contents(?:\s*\([^)]*\))?$/i.test(trimmed)) {
+            const isShow = /^show/i.test(trimmed);
+            const isHide = /^hide/i.test(trimmed);
+            const isToggle = /^toggle/i.test(trimmed);
+            const shortcutMatch = trimmed.match(/\(([^)]+)\)$/);
+            const shortcut = shortcutMatch ? ' (' + shortcutMatch[1] + ')' : '';
+            let prefix = '';
+            if (isShow) prefix = '显示';
+            else if (isHide) prefix = '隐藏';
+            else if (isToggle) prefix = '切换';
+            return leadingSpace + (prefix ? prefix + '目录' : '目录') + shortcut + trailingSpace;
+        }
+
+        // More options / More actions (icon ⋮)
+        if (/^More\s+(?:Actions|Options)$/i.test(trimmed)) {
+            const isActions = /actions/i.test(trimmed);
+            return leadingSpace + (isActions ? '更多操作' : '更多选项') + trailingSpace;
+        }
+
         return null;
     }
 
