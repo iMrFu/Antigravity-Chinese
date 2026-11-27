@@ -690,6 +690,141 @@ const parseFlags = (v) => {
         return p && typeof p === 'object' && !Array.isArray(p) ? String(v) : null;
     }
     catch {
+
+        // === Batch 16: Model Popover, Paid Pro, Thinking Effort & Screenshots Hardening ===
+        // 1. Paid Pro badge & plan tiers
+        if (/^Paid\s+Pro$/i.test(trimmed)) {
+            return leadingSpace + '付费 Pro' + trailingSpace;
+        }
+        if (/^Free\s+Tier$/i.test(trimmed)) {
+            return leadingSpace + '免费层级' + trailingSpace;
+        }
+        if (/^(?:Paid\s+)?(?:Pro|Ultra)\s+Plan$/i.test(trimmed)) {
+            return leadingSpace + trimmed.replace(/Paid\s+/i, '付费 ').replace(/Pro\s+Plan/i, 'Pro 方案').replace(/Ultra\s+Plan/i, 'Ultra 方案') + trailingSpace;
+        }
+
+        // 2. Thinking Effort & Submenu Levels
+        if (/^(?:Thinking\s+(?:Effort|Level|Budget)|Reasoning\s+Budget)$/i.test(trimmed)) {
+            const hasEffort = /effort/i.test(trimmed);
+            const hasLevel = /level/i.test(trimmed);
+            if (hasLevel) return leadingSpace + '思考级别' + trailingSpace;
+            if (hasEffort) return leadingSpace + '思考力度' + trailingSpace;
+            return leadingSpace + '思考预算' + trailingSpace;
+        }
+        if (/^Max\s+reasoning\s+tokens$/i.test(trimmed)) {
+            return leadingSpace + '最大推理 Token' + trailingSpace;
+        }
+        if (/^Reasoning\s+tokens$/i.test(trimmed)) {
+            return leadingSpace + '推理 Token' + trailingSpace;
+        }
+        // Submenu items like "Gemini 4 Hydrogen (Low)"
+        if (/^(Gemini\s+4\s+(?:Hydrogen|Carbon|Argon|Neon)|Gemini\s+3\.8\s+Flash)\s*\((Low|Medium|High|XHigh|Max|Off)\)$/i.test(trimmed)) {
+            const m = trimmed.match(/^(Gemini\s+[0-9.]+\s+[A-Za-z]+)\s*\((Low|Medium|High|XHigh|Max|Off)\)$/i);
+            if (m) {
+                const model = m[1];
+                const level = m[2].toLowerCase();
+                const levelMap = { 'low': '低', 'medium': '中', 'high': '高', 'xhigh': '极高', 'max': '最大', 'off': '关闭' };
+                return leadingSpace + `${model} (${levelMap[level] || m[2]})` + trailingSpace;
+            }
+        }
+
+        // 3. Model Descriptions & Tooltips
+        if (/^Our most capable model for general-purpose agentic reasoning/i.test(trimmed)) {
+            return leadingSpace + '面向通用智能体推理、多模态任务与复杂工作流的旗舰大模型。' + trailingSpace;
+        }
+        if (/^Fast,?\s*versatile model for everyday tasks/i.test(trimmed)) {
+            return leadingSpace + '快速而全能的模型，适用于日常任务、高频工具调用与快速代码生成。' + trailingSpace;
+        }
+        if (/^Anthropic['\u2019]s advanced model with extended thinking/i.test(trimmed)) {
+            return leadingSpace + 'Anthropic 的高阶推理模型，具备深度思考能力，专为高难度问题求解与复杂编程设计。' + trailingSpace;
+        }
+        if (/^Anthropic['\u2019]s most powerful reasoning model/i.test(trimmed)) {
+            return leadingSpace + 'Anthropic 性能最强悍的推理模型，专为大规模系统架构、深度分析与顶层规划设计。' + trailingSpace;
+        }
+        if (/^Open-weight 120B parameter model/i.test(trimmed)) {
+            return leadingSpace + '开源 120B 参数大模型，针对复杂指令遵循、代码编写与智能体工作流全面优化。' + trailingSpace;
+        }
+        if (/^High-performance reasoning model designed for complex agentic/i.test(trimmed)) {
+            return leadingSpace + '高性能推理模型，专为复杂智能体任务与深度逻辑校验设计。' + trailingSpace;
+        }
+        if (/^Balanced workhorse model offering optimal speed/i.test(trimmed)) {
+            return leadingSpace + '均衡型主力模型，兼顾极致响应速度、推理深度与多步工具执行能力。' + trailingSpace;
+        }
+        if (/^Specialized multi-agent orchestrator model/i.test(trimmed)) {
+            return leadingSpace + '轻量敏捷的智能体编排模型，适用于高速并发任务执行与工具调度。' + trailingSpace;
+        }
+        if (/^Available on (?:paid )?Pro and Ultra plans\.?$/i.test(trimmed)) {
+            return leadingSpace + (trimmed.endsWith('.') ? '仅适用于付费 Pro 及 Ultra 订阅方案。' : '仅适用于付费 Pro 及 Ultra 订阅方案') + trailingSpace;
+        }
+        if (/^Available to (?:paid )?Pro and Ultra (?:plan )?subscribers\.?$/i.test(trimmed)) {
+            return leadingSpace + (trimmed.endsWith('.') ? '仅面向付费 Pro 及 Ultra 订阅用户开放。' : '仅面向付费 Pro 及 Ultra 订阅用户开放') + trailingSpace;
+        }
+        if (/^This model will be deprecated soon\.?\s*Please migrate to Gemini 4 models\.?$/i.test(trimmed)) {
+            return leadingSpace + (trimmed.endsWith('.') ? '此模型即将下线，请尽快迁移至 Gemini 4 系列模型。' : '此模型即将下线，请尽快迁移至 Gemini 4 系列模型') + trailingSpace;
+        }
+        if (/^Select a model to use for this conversation\.?$/i.test(trimmed)) {
+            return leadingSpace + (trimmed.endsWith('.') ? '选择当前对话使用的模型。' : '选择当前对话使用的模型') + trailingSpace;
+        }
+
+        // 4. Image 1: Local Checkout & Select Environment
+        if (/^Local\s+Checkout$/i.test(trimmed)) {
+            return leadingSpace + '本地检出' + trailingSpace;
+        }
+        if (/^Select\s+Environment(?:\s*\((?:Ctrl|⌘|Cmd)\s*\+\s*[\.·]\))?$/i.test(trimmed)) {
+            const hasShortcut = /\((?:Ctrl|⌘|Cmd)\s*\+\s*[\.·]\)/i.test(trimmed);
+            return leadingSpace + (hasShortcut ? '选择环境 (Ctrl+.)' : '选择环境') + trailingSpace;
+        }
+        if (trimmed.includes('Local Checkout') && trimmed.includes('Select Environment')) {
+            return leadingSpace + trimmed.replace(/Local\s+Checkout/gi, '本地检出').replace(/Select\s+Environment/gi, '选择环境') + trailingSpace;
+        }
+
+        // 5. Image 2: Input Box & Message Key
+        if (/^Input\s+Box$/i.test(trimmed)) {
+            return leadingSpace + '输入框' + trailingSpace;
+        }
+        if (/^Choose\s+which\s+key\s+sends\s+a\s+message\s+in\s+the\s+(?:chat\s+|prompt\s+)?composer\.?$/i.test(trimmed)) {
+            return leadingSpace + (trimmed.endsWith('.') ? '选择在聊天输入框中发送消息的按键。' : '选择在聊天输入框中发送消息的按键') + trailingSpace;
+        }
+
+        // 6. Image 3: Insert into main conversation
+        if (/^Insert\s+into\s+(?:the\s+)?main\s+conversation\.?$/i.test(trimmed)) {
+            return leadingSpace + (trimmed.endsWith('.') ? '插入到主对话。' : '插入到主对话') + trailingSpace;
+        }
+
+        // 7. Image 4: Select a folder
+        if (/^Select\s+a\s+(?:folder|directory)\.?$/i.test(trimmed)) {
+            return leadingSpace + (trimmed.endsWith('.') ? '选择文件夹。' : '选择文件夹') + trailingSpace;
+        }
+
+        // 8. Image 5: SSH Host & Tooltip
+        if (/^SSH\s+Host(?:\.{3}|\u2026)?$/i.test(trimmed)) {
+            return leadingSpace + (trimmed.includes('…') ? 'SSH 主机…' : 'SSH 主机...') + trailingSpace;
+        }
+        if (/^Create\s+a\s+project\s+on\s+a\s+machine\s+you\s+reach\s+over\s+SSH\.\s*It\s+opens\s+in\s+that\s+host(?:'s|\u2019s)\s+own\s+window\.?$/i.test(trimmed)) {
+            return leadingSpace + (trimmed.endsWith('.') ? '在通过 SSH 连接的机器上创建项目。将在该主机专属的独立窗口中打开。' : '在通过 SSH 连接的机器上创建项目。将在该主机专属的独立窗口中打开') + trailingSpace;
+        }
+
+        // 9. Image 6: Custom Order, Display, Auto Pin, Archived Only
+        if (/^Custom\s+Order(?:\s*([>›]))?$/i.test(trimmed)) {
+            const arrow = trimmed.match(/[>›]/);
+            return leadingSpace + (arrow ? '自定义排序 ' + arrow[0] : '自定义排序') + trailingSpace;
+        }
+        if (/^Display(?:\s*([>›]))?$/i.test(trimmed)) {
+            const arrow = trimmed.match(/[>›]/);
+            return leadingSpace + (arrow ? '显示 ' + arrow[0] : '显示') + trailingSpace;
+        }
+        if (/^Auto[- ]?Pin$/i.test(trimmed)) {
+            return leadingSpace + '自动置顶' + trailingSpace;
+        }
+        if (/^(?:Show\s+)?Archived\s+Only$/i.test(trimmed)) {
+            return leadingSpace + (trimmed.toLowerCase().startsWith('show') ? '仅显示已归档' : '仅已归档') + trailingSpace;
+        }
+
+        // 10. Image 7: Decorations (Git Subtitle)
+        if (/^Decorations?$/i.test(trimmed)) {
+            return leadingSpace + '状态徽标' + trailingSpace;
+        }
+
         return null;
     }
 };
@@ -950,6 +1085,87 @@ if (!isRemoteWindow) {
 // DOM Translation Injector to localize the embedded React frontend settings and labels to Chinese.
 (() => {
     const translationMap = {
+        "Paid Pro": "付费 Pro",
+        "Paid pro": "付费 Pro",
+        "paid pro": "付费 Pro",
+        "Free Tier": "免费层级",
+        "free tier": "免费层级",
+        "Pro Plan": "Pro 方案",
+        "pro plan": "Pro 方案",
+        "Ultra Plan": "Ultra 方案",
+        "ultra plan": "Ultra 方案",
+        "Thinking Effort": "思考力度",
+        "Thinking effort": "思考力度",
+        "thinking effort": "思考力度",
+        "Thinking Level": "思考级别",
+        "Thinking level": "思考级别",
+        "thinking level": "思考级别",
+        "Thinking Budget": "思考预算",
+        "thinking budget": "思考预算",
+        "Reasoning Budget": "推理预算",
+        "reasoning budget": "推理预算",
+        "Max reasoning tokens": "最大推理 Token",
+        "max reasoning tokens": "最大推理 Token",
+        "Reasoning tokens": "推理 Token",
+        "reasoning tokens": "推理 Token",
+        "Thinking Effort: Off": "思考力度：关闭",
+        "Thinking Effort: Low": "思考力度：低",
+        "Thinking Effort: Medium": "思考力度：中",
+        "Thinking Effort: High": "思考力度：高",
+        "Thinking Effort: XHigh": "思考力度：极高",
+        "Thinking Effort: Max": "思考力度：最大",
+        "Our most capable model for general-purpose agentic reasoning, multimodal tasks, and complex workflows.": "面向通用智能体推理、多模态任务与复杂工作流的旗舰大模型。",
+        "Fast, versatile model for everyday tasks, high-frequency tool use, and quick code generation.": "快速而全能的模型，适用于日常任务、高频工具调用与快速代码生成。",
+        "Anthropic's advanced model with extended thinking capabilities for rigorous problem-solving and coding.": "Anthropic 的高阶推理模型，具备深度思考能力，专为高难度问题求解与复杂编程设计。",
+        "Anthropic's most powerful reasoning model for large-scale architecture, analysis, and system planning.": "Anthropic 性能最强悍的推理模型，专为大规模系统架构、深度分析与顶层规划设计。",
+        "Open-weight 120B parameter model optimized for versatile instruction following, code, and agentic workflows.": "开源 120B 参数大模型，针对复杂指令遵循、代码编写与智能体工作流全面优化。",
+        "High-performance reasoning model designed for complex agentic tasks and deep logic verification.": "高性能推理模型，专为复杂智能体任务与深度逻辑校验设计。",
+        "Balanced workhorse model offering optimal speed, reasoning depth, and multi-step tool execution.": "均衡型主力模型，兼顾极致响应速度、推理深度与多步工具执行能力。",
+        "Specialized multi-agent orchestrator model for rapid parallel execution and tool delegation.": "轻量敏捷的智能体编排模型，适用于高速并发任务执行与工具调度。",
+        "Available on paid Pro and Ultra plans.": "仅适用于付费 Pro 及 Ultra 订阅方案。",
+        "Available on paid Pro and Ultra plans": "仅适用于付费 Pro 及 Ultra 订阅方案",
+        "Available to paid Pro and Ultra plan subscribers.": "仅面向付费 Pro 及 Ultra 订阅用户开放。",
+        "Available to paid Pro and Ultra plan subscribers": "仅面向付费 Pro 及 Ultra 订阅用户开放",
+        "This model will be deprecated soon. Please migrate to Gemini 4 models.": "此模型即将下线，请尽快迁移至 Gemini 4 系列模型。",
+        "This model will be deprecated soon. Please migrate to Gemini 4 models": "此模型即将下线，请尽快迁移至 Gemini 4 系列模型",
+        "Select a model to use for this conversation.": "选择当前对话使用的模型。",
+        "Select a model to use for this conversation": "选择当前对话使用的模型",
+        "Local Checkout": "本地检出",
+        "Local checkout": "本地检出",
+        "Select Environment": "选择环境",
+        "Select environment": "选择环境",
+        "Select Environment (Ctrl+.)": "选择环境 (Ctrl+.)",
+        "Input Box": "输入框",
+        "input box": "输入框",
+        "Choose which key sends a message in the chat composer.": "选择在聊天输入框中发送消息的按键。",
+        "Choose which key sends a message in the chat composer": "选择在聊天输入框中发送消息的按键",
+        "Insert into main conversation": "插入到主对话",
+        "Insert into main conversation.": "插入到主对话。",
+        "Select a folder.": "选择文件夹。",
+        "Select a folder": "选择文件夹",
+        "SSH Host...": "SSH 主机...",
+        "SSH Host\u2026": "SSH 主机…",
+        "SSH Host": "SSH 主机",
+        "Create a project on a machine you reach over SSH. It opens in that host's own window.": "在通过 SSH 连接的机器上创建项目。将在该主机专属的独立窗口中打开。",
+        "Create a project on a machine you reach over SSH. It opens in that host's own window": "在通过 SSH 连接的机器上创建项目。将在该主机专属的独立窗口中打开",
+        "Custom Order": "自定义排序",
+        "custom order": "自定义排序",
+        "Custom Order >": "自定义排序 >",
+        "Custom Order \u203a": "自定义排序 ›",
+        "Display": "显示",
+        "display": "显示",
+        "Auto Pin": "自动置顶",
+        "Auto-Pin": "自动置顶",
+        "auto pin": "自动置顶",
+        "Archived Only": "仅已归档",
+        "archived only": "仅已归档",
+        "Decorations": "状态徽标",
+        "decorations": "状态徽标",
+        "Preview": "预览",
+        "preview": "预览",
+        "Raw": "源码",
+        "raw": "源码",
+        "Google": "谷歌",
         // --- Common & Global Actions ---
         'File': '文件',
         'Edit': '编辑',
@@ -7567,6 +7783,141 @@ if (!isRemoteWindow) {
         if (/^More\s+(?:Actions|Options)$/i.test(trimmed)) {
             const isActions = /actions/i.test(trimmed);
             return leadingSpace + (isActions ? '更多操作' : '更多选项') + trailingSpace;
+        }
+
+
+        // === Batch 16: Model Popover, Paid Pro, Thinking Effort & Screenshots Hardening ===
+        // 1. Paid Pro badge & plan tiers
+        if (/^Paid\s+Pro$/i.test(trimmed)) {
+            return leadingSpace + '付费 Pro' + trailingSpace;
+        }
+        if (/^Free\s+Tier$/i.test(trimmed)) {
+            return leadingSpace + '免费层级' + trailingSpace;
+        }
+        if (/^(?:Paid\s+)?(?:Pro|Ultra)\s+Plan$/i.test(trimmed)) {
+            return leadingSpace + trimmed.replace(/Paid\s+/i, '付费 ').replace(/Pro\s+Plan/i, 'Pro 方案').replace(/Ultra\s+Plan/i, 'Ultra 方案') + trailingSpace;
+        }
+
+        // 2. Thinking Effort & Submenu Levels
+        if (/^(?:Thinking\s+(?:Effort|Level|Budget)|Reasoning\s+Budget)$/i.test(trimmed)) {
+            const hasEffort = /effort/i.test(trimmed);
+            const hasLevel = /level/i.test(trimmed);
+            if (hasLevel) return leadingSpace + '思考级别' + trailingSpace;
+            if (hasEffort) return leadingSpace + '思考力度' + trailingSpace;
+            return leadingSpace + '思考预算' + trailingSpace;
+        }
+        if (/^Max\s+reasoning\s+tokens$/i.test(trimmed)) {
+            return leadingSpace + '最大推理 Token' + trailingSpace;
+        }
+        if (/^Reasoning\s+tokens$/i.test(trimmed)) {
+            return leadingSpace + '推理 Token' + trailingSpace;
+        }
+        // Submenu items like "Gemini 4 Hydrogen (Low)"
+        if (/^(Gemini\s+4\s+(?:Hydrogen|Carbon|Argon|Neon)|Gemini\s+3\.8\s+Flash)\s*\((Low|Medium|High|XHigh|Max|Off)\)$/i.test(trimmed)) {
+            const m = trimmed.match(/^(Gemini\s+[0-9.]+\s+[A-Za-z]+)\s*\((Low|Medium|High|XHigh|Max|Off)\)$/i);
+            if (m) {
+                const model = m[1];
+                const level = m[2].toLowerCase();
+                const levelMap = { 'low': '低', 'medium': '中', 'high': '高', 'xhigh': '极高', 'max': '最大', 'off': '关闭' };
+                return leadingSpace + `${model} (${levelMap[level] || m[2]})` + trailingSpace;
+            }
+        }
+
+        // 3. Model Descriptions & Tooltips
+        if (/^Our most capable model for general-purpose agentic reasoning/i.test(trimmed)) {
+            return leadingSpace + '面向通用智能体推理、多模态任务与复杂工作流的旗舰大模型。' + trailingSpace;
+        }
+        if (/^Fast,?\s*versatile model for everyday tasks/i.test(trimmed)) {
+            return leadingSpace + '快速而全能的模型，适用于日常任务、高频工具调用与快速代码生成。' + trailingSpace;
+        }
+        if (/^Anthropic['\u2019]s advanced model with extended thinking/i.test(trimmed)) {
+            return leadingSpace + 'Anthropic 的高阶推理模型，具备深度思考能力，专为高难度问题求解与复杂编程设计。' + trailingSpace;
+        }
+        if (/^Anthropic['\u2019]s most powerful reasoning model/i.test(trimmed)) {
+            return leadingSpace + 'Anthropic 性能最强悍的推理模型，专为大规模系统架构、深度分析与顶层规划设计。' + trailingSpace;
+        }
+        if (/^Open-weight 120B parameter model/i.test(trimmed)) {
+            return leadingSpace + '开源 120B 参数大模型，针对复杂指令遵循、代码编写与智能体工作流全面优化。' + trailingSpace;
+        }
+        if (/^High-performance reasoning model designed for complex agentic/i.test(trimmed)) {
+            return leadingSpace + '高性能推理模型，专为复杂智能体任务与深度逻辑校验设计。' + trailingSpace;
+        }
+        if (/^Balanced workhorse model offering optimal speed/i.test(trimmed)) {
+            return leadingSpace + '均衡型主力模型，兼顾极致响应速度、推理深度与多步工具执行能力。' + trailingSpace;
+        }
+        if (/^Specialized multi-agent orchestrator model/i.test(trimmed)) {
+            return leadingSpace + '轻量敏捷的智能体编排模型，适用于高速并发任务执行与工具调度。' + trailingSpace;
+        }
+        if (/^Available on (?:paid )?Pro and Ultra plans\.?$/i.test(trimmed)) {
+            return leadingSpace + (trimmed.endsWith('.') ? '仅适用于付费 Pro 及 Ultra 订阅方案。' : '仅适用于付费 Pro 及 Ultra 订阅方案') + trailingSpace;
+        }
+        if (/^Available to (?:paid )?Pro and Ultra (?:plan )?subscribers\.?$/i.test(trimmed)) {
+            return leadingSpace + (trimmed.endsWith('.') ? '仅面向付费 Pro 及 Ultra 订阅用户开放。' : '仅面向付费 Pro 及 Ultra 订阅用户开放') + trailingSpace;
+        }
+        if (/^This model will be deprecated soon\.?\s*Please migrate to Gemini 4 models\.?$/i.test(trimmed)) {
+            return leadingSpace + (trimmed.endsWith('.') ? '此模型即将下线，请尽快迁移至 Gemini 4 系列模型。' : '此模型即将下线，请尽快迁移至 Gemini 4 系列模型') + trailingSpace;
+        }
+        if (/^Select a model to use for this conversation\.?$/i.test(trimmed)) {
+            return leadingSpace + (trimmed.endsWith('.') ? '选择当前对话使用的模型。' : '选择当前对话使用的模型') + trailingSpace;
+        }
+
+        // 4. Image 1: Local Checkout & Select Environment
+        if (/^Local\s+Checkout$/i.test(trimmed)) {
+            return leadingSpace + '本地检出' + trailingSpace;
+        }
+        if (/^Select\s+Environment(?:\s*\((?:Ctrl|⌘|Cmd)\s*\+\s*[\.·]\))?$/i.test(trimmed)) {
+            const hasShortcut = /\((?:Ctrl|⌘|Cmd)\s*\+\s*[\.·]\)/i.test(trimmed);
+            return leadingSpace + (hasShortcut ? '选择环境 (Ctrl+.)' : '选择环境') + trailingSpace;
+        }
+        if (trimmed.includes('Local Checkout') && trimmed.includes('Select Environment')) {
+            return leadingSpace + trimmed.replace(/Local\s+Checkout/gi, '本地检出').replace(/Select\s+Environment/gi, '选择环境') + trailingSpace;
+        }
+
+        // 5. Image 2: Input Box & Message Key
+        if (/^Input\s+Box$/i.test(trimmed)) {
+            return leadingSpace + '输入框' + trailingSpace;
+        }
+        if (/^Choose\s+which\s+key\s+sends\s+a\s+message\s+in\s+the\s+(?:chat\s+|prompt\s+)?composer\.?$/i.test(trimmed)) {
+            return leadingSpace + (trimmed.endsWith('.') ? '选择在聊天输入框中发送消息的按键。' : '选择在聊天输入框中发送消息的按键') + trailingSpace;
+        }
+
+        // 6. Image 3: Insert into main conversation
+        if (/^Insert\s+into\s+(?:the\s+)?main\s+conversation\.?$/i.test(trimmed)) {
+            return leadingSpace + (trimmed.endsWith('.') ? '插入到主对话。' : '插入到主对话') + trailingSpace;
+        }
+
+        // 7. Image 4: Select a folder
+        if (/^Select\s+a\s+(?:folder|directory)\.?$/i.test(trimmed)) {
+            return leadingSpace + (trimmed.endsWith('.') ? '选择文件夹。' : '选择文件夹') + trailingSpace;
+        }
+
+        // 8. Image 5: SSH Host & Tooltip
+        if (/^SSH\s+Host(?:\.{3}|\u2026)?$/i.test(trimmed)) {
+            return leadingSpace + (trimmed.includes('…') ? 'SSH 主机…' : 'SSH 主机...') + trailingSpace;
+        }
+        if (/^Create\s+a\s+project\s+on\s+a\s+machine\s+you\s+reach\s+over\s+SSH\.\s*It\s+opens\s+in\s+that\s+host(?:'s|\u2019s)\s+own\s+window\.?$/i.test(trimmed)) {
+            return leadingSpace + (trimmed.endsWith('.') ? '在通过 SSH 连接的机器上创建项目。将在该主机专属的独立窗口中打开。' : '在通过 SSH 连接的机器上创建项目。将在该主机专属的独立窗口中打开') + trailingSpace;
+        }
+
+        // 9. Image 6: Custom Order, Display, Auto Pin, Archived Only
+        if (/^Custom\s+Order(?:\s*([>›]))?$/i.test(trimmed)) {
+            const arrow = trimmed.match(/[>›]/);
+            return leadingSpace + (arrow ? '自定义排序 ' + arrow[0] : '自定义排序') + trailingSpace;
+        }
+        if (/^Display(?:\s*([>›]))?$/i.test(trimmed)) {
+            const arrow = trimmed.match(/[>›]/);
+            return leadingSpace + (arrow ? '显示 ' + arrow[0] : '显示') + trailingSpace;
+        }
+        if (/^Auto[- ]?Pin$/i.test(trimmed)) {
+            return leadingSpace + '自动置顶' + trailingSpace;
+        }
+        if (/^(?:Show\s+)?Archived\s+Only$/i.test(trimmed)) {
+            return leadingSpace + (trimmed.toLowerCase().startsWith('show') ? '仅显示已归档' : '仅已归档') + trailingSpace;
+        }
+
+        // 10. Image 7: Decorations (Git Subtitle)
+        if (/^Decorations?$/i.test(trimmed)) {
+            return leadingSpace + '状态徽标' + trailingSpace;
         }
 
         return null;
