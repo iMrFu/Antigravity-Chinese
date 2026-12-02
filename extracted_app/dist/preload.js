@@ -9,6 +9,7 @@ exports.installWcvThreeLayerHoleReporter = installWcvThreeLayerHoleReporter;
  * communicate with the main-process auto-updater without nodeIntegration.
  */
 const electron_1 = require("electron");
+let __agyTranslateText = null;
 const updaterAPI = {
     onStateChanged: (callback) => {
         const handler = (_event, state) => {
@@ -33,8 +34,8 @@ const dialogAPI = {
 const notificationAPI = {
     send: (options) => {
         if (options) {
-            if (typeof options.title === 'string') {
-                const t = translateText(options.title);
+            if (typeof options.title === 'string' && typeof __agyTranslateText === 'function') {
+                const t = __agyTranslateText(options.title);
                 if (t) options.title = t;
             }
             if (typeof options.body === 'string') {
@@ -100,6 +101,15 @@ const agentAPI = {
 // Mirrors utils.ts's WCV_THREE_LAYER_STACK_ARG: a sandboxed preload can't
 // import it. Declared before `wcvBrowserAPI`, which reads it at load time.
 exports.WCV_THREE_LAYER_STACK_ARG = '--agy-wcv-three-layer-stack=1';
+// Repeats customWindowControls.ts (a sandboxed preload can't import it).
+const CUSTOM_WINDOW_CONTROLS_ARG = '--agy-custom-window-controls=1';
+const MAXIMIZED_CHANGED_CHANNEL = 'window:maximized-changed';
+const hasCustomWindowControls = Array.isArray(process.argv) &&
+    process.argv.includes(CUSTOM_WINDOW_CONTROLS_ARG);
+// Repeats mcpAppViews.ts (a sandboxed preload can't import it).
+const MCP_APP_VIEWS_ARG = '--agy-mcp-app-views=1';
+const MCP_APP_VIEW_CREATE_CHANNEL = 'mcp-app-view:create';
+const hasMcpAppViews = Array.isArray(process.argv) && process.argv.includes(MCP_APP_VIEWS_ARG);
 function subscribeIpcChannel(channel, callback) {
     const handler = (_event, payload) => {
         callback(payload);
@@ -167,6 +177,15 @@ const electronNativeAPI = {
     maximize: () => electron_1.ipcRenderer.invoke('window:maximize'),
     unmaximize: () => electron_1.ipcRenderer.invoke('window:unmaximize'),
     isMaximized: () => electron_1.ipcRenderer.invoke('window:is-maximized'),
+    ...(hasCustomWindowControls ? { customWindowControls: true } : {}),
+    ...(hasMcpAppViews
+        ? {
+            mcpAppViews: {
+                create: (request) => electron_1.ipcRenderer.invoke(MCP_APP_VIEW_CREATE_CHANNEL, request),
+            },
+        }
+        : {}),
+    onMaximizedChange: (callback) => subscribeIpcChannel(MAXIMIZED_CHANGED_CHANNEL, (isMaximized) => callback(isMaximized === true)),
     close: () => electron_1.ipcRenderer.invoke('window:close'),
     toggleDevTools: () => electron_1.ipcRenderer.invoke('window:toggle-devtools'),
     zoomIn: () => {
@@ -206,9 +225,9 @@ const electronNativeAPI = {
             return list.map(item => {
                 if (!item) return item;
                 const res = { ...item };
-                if (typeof res.label === 'string') {
-                    const tr = (typeof translateText === 'function') ? (translateText(res.label) || res.label) : res.label;
-                    res.label = tr;
+                if (typeof res.label === 'string' && typeof __agyTranslateText === 'function') {
+                    const tr = __agyTranslateText(res.label);
+                    if (tr) res.label = tr;
                 }
                 if (Array.isArray(res.submenu)) {
                     res.submenu = translateContextMenuItems(res.submenu);
@@ -480,9 +499,12 @@ const PANE_REGISTRATIONS = [
 function openSettingsResultOf(v) {
     const o = (v && typeof v === 'object' ? v : {});
     const r = PANE_REGISTRATIONS.find((x) => x === o['registered']);
+    const name = o['appName'];
     return {
         registered: r ?? 'failed',
         promptedThisSession: o['promptedThisSession'] === true,
+        guide: o['guide'] === 'shown' ? 'shown' : 'unavailable',
+        appName: typeof name === 'string' ? name.slice(0, 256) : '',
     };
 }
 const computerPreviewAPI = {
@@ -525,6 +547,9 @@ const computerPreviewAPI = {
         }
         return openSettingsResultOf(await electron_1.ipcRenderer.invoke('computer-permissions:open-settings', pane));
     },
+    closePermissionGuide: async () => {
+        await electron_1.ipcRenderer.invoke('computer-permissions:close-guide');
+    },
     relaunchApp: async () => {
         await electron_1.ipcRenderer.invoke('computer-permissions:relaunch');
     },
@@ -556,6 +581,8 @@ if (isRemoteWindow) {
         maximize: electronNativeAPI.maximize,
         unmaximize: electronNativeAPI.unmaximize,
         isMaximized: electronNativeAPI.isMaximized,
+        ...(hasCustomWindowControls ? { customWindowControls: true } : {}),
+        onMaximizedChange: electronNativeAPI.onMaximizedChange,
         close: electronNativeAPI.close,
         toggleDevTools: electronNativeAPI.toggleDevTools,
         zoomIn: electronNativeAPI.zoomIn,
@@ -690,141 +717,6 @@ const parseFlags = (v) => {
         return p && typeof p === 'object' && !Array.isArray(p) ? String(v) : null;
     }
     catch {
-
-        // === Batch 16: Model Popover, Paid Pro, Thinking Effort & Screenshots Hardening ===
-        // 1. Paid Pro badge & plan tiers
-        if (/^Paid\s+Pro$/i.test(trimmed)) {
-            return leadingSpace + '付费 Pro' + trailingSpace;
-        }
-        if (/^Free\s+Tier$/i.test(trimmed)) {
-            return leadingSpace + '免费层级' + trailingSpace;
-        }
-        if (/^(?:Paid\s+)?(?:Pro|Ultra)\s+Plan$/i.test(trimmed)) {
-            return leadingSpace + trimmed.replace(/Paid\s+/i, '付费 ').replace(/Pro\s+Plan/i, 'Pro 方案').replace(/Ultra\s+Plan/i, 'Ultra 方案') + trailingSpace;
-        }
-
-        // 2. Thinking Effort & Submenu Levels
-        if (/^(?:Thinking\s+(?:Effort|Level|Budget)|Reasoning\s+Budget)$/i.test(trimmed)) {
-            const hasEffort = /effort/i.test(trimmed);
-            const hasLevel = /level/i.test(trimmed);
-            if (hasLevel) return leadingSpace + '思考级别' + trailingSpace;
-            if (hasEffort) return leadingSpace + '思考力度' + trailingSpace;
-            return leadingSpace + '思考预算' + trailingSpace;
-        }
-        if (/^Max\s+reasoning\s+tokens$/i.test(trimmed)) {
-            return leadingSpace + '最大推理 Token' + trailingSpace;
-        }
-        if (/^Reasoning\s+tokens$/i.test(trimmed)) {
-            return leadingSpace + '推理 Token' + trailingSpace;
-        }
-        // Submenu items like "Gemini 4 Hydrogen (Low)"
-        if (/^(Gemini\s+4\s+(?:Hydrogen|Carbon|Argon|Neon)|Gemini\s+3\.8\s+Flash)\s*\((Low|Medium|High|XHigh|Max|Off)\)$/i.test(trimmed)) {
-            const m = trimmed.match(/^(Gemini\s+[0-9.]+\s+[A-Za-z]+)\s*\((Low|Medium|High|XHigh|Max|Off)\)$/i);
-            if (m) {
-                const model = m[1];
-                const level = m[2].toLowerCase();
-                const levelMap = { 'low': '低', 'medium': '中', 'high': '高', 'xhigh': '极高', 'max': '最大', 'off': '关闭' };
-                return leadingSpace + `${model} (${levelMap[level] || m[2]})` + trailingSpace;
-            }
-        }
-
-        // 3. Model Descriptions & Tooltips
-        if (/^Our most capable model for general-purpose agentic reasoning/i.test(trimmed)) {
-            return leadingSpace + '面向通用智能体推理、多模态任务与复杂工作流的旗舰大模型。' + trailingSpace;
-        }
-        if (/^Fast,?\s*versatile model for everyday tasks/i.test(trimmed)) {
-            return leadingSpace + '快速而全能的模型，适用于日常任务、高频工具调用与快速代码生成。' + trailingSpace;
-        }
-        if (/^Anthropic['\u2019]s advanced model with extended thinking/i.test(trimmed)) {
-            return leadingSpace + 'Anthropic 的高阶推理模型，具备深度思考能力，专为高难度问题求解与复杂编程设计。' + trailingSpace;
-        }
-        if (/^Anthropic['\u2019]s most powerful reasoning model/i.test(trimmed)) {
-            return leadingSpace + 'Anthropic 性能最强悍的推理模型，专为大规模系统架构、深度分析与顶层规划设计。' + trailingSpace;
-        }
-        if (/^Open-weight 120B parameter model/i.test(trimmed)) {
-            return leadingSpace + '开源 120B 参数大模型，针对复杂指令遵循、代码编写与智能体工作流全面优化。' + trailingSpace;
-        }
-        if (/^High-performance reasoning model designed for complex agentic/i.test(trimmed)) {
-            return leadingSpace + '高性能推理模型，专为复杂智能体任务与深度逻辑校验设计。' + trailingSpace;
-        }
-        if (/^Balanced workhorse model offering optimal speed/i.test(trimmed)) {
-            return leadingSpace + '均衡型主力模型，兼顾极致响应速度、推理深度与多步工具执行能力。' + trailingSpace;
-        }
-        if (/^Specialized multi-agent orchestrator model/i.test(trimmed)) {
-            return leadingSpace + '轻量敏捷的智能体编排模型，适用于高速并发任务执行与工具调度。' + trailingSpace;
-        }
-        if (/^Available on (?:paid )?Pro and Ultra plans\.?$/i.test(trimmed)) {
-            return leadingSpace + (trimmed.endsWith('.') ? '仅适用于付费 Pro 及 Ultra 订阅方案。' : '仅适用于付费 Pro 及 Ultra 订阅方案') + trailingSpace;
-        }
-        if (/^Available to (?:paid )?Pro and Ultra (?:plan )?subscribers\.?$/i.test(trimmed)) {
-            return leadingSpace + (trimmed.endsWith('.') ? '仅面向付费 Pro 及 Ultra 订阅用户开放。' : '仅面向付费 Pro 及 Ultra 订阅用户开放') + trailingSpace;
-        }
-        if (/^This model will be deprecated soon\.?\s*Please migrate to Gemini 4 models\.?$/i.test(trimmed)) {
-            return leadingSpace + (trimmed.endsWith('.') ? '此模型即将下线，请尽快迁移至 Gemini 4 系列模型。' : '此模型即将下线，请尽快迁移至 Gemini 4 系列模型') + trailingSpace;
-        }
-        if (/^Select a model to use for this conversation\.?$/i.test(trimmed)) {
-            return leadingSpace + (trimmed.endsWith('.') ? '选择当前对话使用的模型。' : '选择当前对话使用的模型') + trailingSpace;
-        }
-
-        // 4. Image 1: Local Checkout & Select Environment
-        if (/^Local\s+Checkout$/i.test(trimmed)) {
-            return leadingSpace + '本地检出' + trailingSpace;
-        }
-        if (/^Select\s+Environment(?:\s*\((?:Ctrl|⌘|Cmd)\s*\+\s*[\.·]\))?$/i.test(trimmed)) {
-            const hasShortcut = /\((?:Ctrl|⌘|Cmd)\s*\+\s*[\.·]\)/i.test(trimmed);
-            return leadingSpace + (hasShortcut ? '选择环境 (Ctrl+.)' : '选择环境') + trailingSpace;
-        }
-        if (trimmed.includes('Local Checkout') && trimmed.includes('Select Environment')) {
-            return leadingSpace + trimmed.replace(/Local\s+Checkout/gi, '本地检出').replace(/Select\s+Environment/gi, '选择环境') + trailingSpace;
-        }
-
-        // 5. Image 2: Input Box & Message Key
-        if (/^Input\s+Box$/i.test(trimmed)) {
-            return leadingSpace + '输入框' + trailingSpace;
-        }
-        if (/^Choose\s+which\s+key\s+sends\s+a\s+message\s+in\s+the\s+(?:chat\s+|prompt\s+)?composer\.?$/i.test(trimmed)) {
-            return leadingSpace + (trimmed.endsWith('.') ? '选择在聊天输入框中发送消息的按键。' : '选择在聊天输入框中发送消息的按键') + trailingSpace;
-        }
-
-        // 6. Image 3: Insert into main conversation
-        if (/^Insert\s+into\s+(?:the\s+)?main\s+conversation\.?$/i.test(trimmed)) {
-            return leadingSpace + (trimmed.endsWith('.') ? '插入到主对话。' : '插入到主对话') + trailingSpace;
-        }
-
-        // 7. Image 4: Select a folder
-        if (/^Select\s+a\s+(?:folder|directory)\.?$/i.test(trimmed)) {
-            return leadingSpace + (trimmed.endsWith('.') ? '选择文件夹。' : '选择文件夹') + trailingSpace;
-        }
-
-        // 8. Image 5: SSH Host & Tooltip
-        if (/^SSH\s+Host(?:\.{3}|\u2026)?$/i.test(trimmed)) {
-            return leadingSpace + (trimmed.includes('…') ? 'SSH 主机…' : 'SSH 主机...') + trailingSpace;
-        }
-        if (/^Create\s+a\s+project\s+on\s+a\s+machine\s+you\s+reach\s+over\s+SSH\.\s*It\s+opens\s+in\s+that\s+host(?:'s|\u2019s)\s+own\s+window\.?$/i.test(trimmed)) {
-            return leadingSpace + (trimmed.endsWith('.') ? '在通过 SSH 连接的机器上创建项目。将在该主机专属的独立窗口中打开。' : '在通过 SSH 连接的机器上创建项目。将在该主机专属的独立窗口中打开') + trailingSpace;
-        }
-
-        // 9. Image 6: Custom Order, Display, Auto Pin, Archived Only
-        if (/^Custom\s+Order(?:\s*([>›]))?$/i.test(trimmed)) {
-            const arrow = trimmed.match(/[>›]/);
-            return leadingSpace + (arrow ? '自定义排序 ' + arrow[0] : '自定义排序') + trailingSpace;
-        }
-        if (/^Display(?:\s*([>›]))?$/i.test(trimmed)) {
-            const arrow = trimmed.match(/[>›]/);
-            return leadingSpace + (arrow ? '显示 ' + arrow[0] : '显示') + trailingSpace;
-        }
-        if (/^Auto[- ]?Pin$/i.test(trimmed)) {
-            return leadingSpace + '自动置顶' + trailingSpace;
-        }
-        if (/^(?:Show\s+)?Archived\s+Only$/i.test(trimmed)) {
-            return leadingSpace + (trimmed.toLowerCase().startsWith('show') ? '仅显示已归档' : '仅已归档') + trailingSpace;
-        }
-
-        // 10. Image 7: Decorations (Git Subtitle)
-        if (/^Decorations?$/i.test(trimmed)) {
-            return leadingSpace + '状态徽标' + trailingSpace;
-        }
-
         return null;
     }
 };
@@ -5154,6 +5046,7 @@ if (!isRemoteWindow) {
             }
         } catch (_) {}
     }
+    __agyTranslateText = translateText;
     loadDynamicRules();
 
     function translateDuration(str) {
@@ -7918,6 +7811,55 @@ if (!isRemoteWindow) {
         // 10. Image 7: Decorations (Git Subtitle)
         if (/^Decorations?$/i.test(trimmed)) {
             return leadingSpace + '状态徽标' + trailingSpace;
+        }
+
+
+        // === Batch 17: v2.37.0 Upgrade Prompts, Usage Quotas, Marketplace Policy & Swarm ===
+        if (/^Upgrade$/i.test(trimmed)) {
+            return leadingSpace + '升级' + trailingSpace;
+        }
+        if (/^Upgrade\s+Plan$/i.test(trimmed)) {
+            return leadingSpace + '升级方案' + trailingSpace;
+        }
+        if (/^Upgrade\s+Now$/i.test(trimmed)) {
+            return leadingSpace + '立即升级' + trailingSpace;
+        }
+        if (/^Upgrade\s+to\s+(.+)$/i.test(trimmed)) {
+            const m = trimmed.match(/^Upgrade\s+to\s+(.+)$/i);
+            if (m) return leadingSpace + `升级至 ${m[1]}` + trailingSpace;
+        }
+        if (/^Current\s+plan[:：]?$/i.test(trimmed)) {
+            return leadingSpace + (trimmed.endsWith(':') || trimmed.endsWith('：') ? '当前方案：' : '当前方案') + trailingSpace;
+        }
+        if (/^Current\s+plan[:：]\s*(.+)$/i.test(trimmed)) {
+            const m = trimmed.match(/^Current\s+plan[:：]\s*(.+)$/i);
+            if (m) return leadingSpace + `当前方案：${m[1]}` + trailingSpace;
+        }
+        if (/^Not\s+included\s+in\s+your\s+(?:current\s+)?plan\.?$/i.test(trimmed)) {
+            return leadingSpace + (trimmed.endsWith('.') ? '未包含在您当前的订阅方案中。' : '未包含在当前方案中') + trailingSpace;
+        }
+        if (/^View\s+Usage$/i.test(trimmed)) {
+            return leadingSpace + '查看用量' + trailingSpace;
+        }
+        if (/^(\d+(?:\.\d+)?%)\s+(?:remaining|left)\.?$/i.test(trimmed)) {
+            const m = trimmed.match(/^(\d+(?:\.\d+)?%)\s+(?:remaining|left)\.?$/i);
+            if (m) return leadingSpace + `剩余 ${m[1]}` + trailingSpace;
+        }
+        if (/^(?:Quota\s+)?[Rr]unning\s+low\.?$/i.test(trimmed)) {
+            const hasQuota = /quota/i.test(trimmed);
+            return leadingSpace + (hasQuota ? '额度即将耗尽' : '即将耗尽') + trailingSpace;
+        }
+        if (/^Try\s+again$/i.test(trimmed)) {
+            return leadingSpace + '重试' + trailingSpace;
+        }
+        if (/^(?:The\s+)?Marketplace\s+(?:is\s+)?disabled\s+by\s+(?:your\s+)?organization(?:\s+administrator)?\.?$/i.test(trimmed)) {
+            return leadingSpace + '应用市场已被您的组织管理员禁用。' + trailingSpace;
+        }
+        if (/^Reconnecting(?:\.{3}|\u2026)?$/i.test(trimmed)) {
+            return leadingSpace + (trimmed.includes('…') ? '正在重连…' : (trimmed.includes('...') ? '正在重连...' : '正在重连')) + trailingSpace;
+        }
+        if (/^Live$/i.test(trimmed)) {
+            return leadingSpace + '实时连接' + trailingSpace;
         }
 
         return null;

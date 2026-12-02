@@ -87,7 +87,7 @@ function isWslAvailable() {
         return false;
     }
     try {
-        const res = (0, child_process_1.execFileSync)(exports.WSL_EXE, ['--status'], {
+        (0, child_process_1.execFileSync)(exports.WSL_EXE, ['--status'], {
             encoding: 'buffer',
             timeout: 2000,
             stdio: ['ignore', 'pipe', 'pipe']

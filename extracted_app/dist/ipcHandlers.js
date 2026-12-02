@@ -54,8 +54,6 @@ const deviceChooser_1 = require("./deviceChooser");
 const url_1 = require("url");
 const wsl_1 = require("./wsl");
 const menu_1 = require("./menu");
-const node_fs = __importStar(require("fs"));
-const node_path = __importStar(require("path"));
 const scriptJail_1 = require("./scriptJail");
 const externalUrl_1 = require("./externalUrl");
 const utils_1 = require("./utils");
@@ -185,13 +183,15 @@ const contextMenuLabelMap = {
     'Split Tab': '拆分标签页',
     'Split Right': '向右拆分',
     'Split Down': '向下拆分',
-    'Decorations': '徽标',
+    'Decorations': '状态徽标',
     'Cut': '剪切',
     'Copy': '复制',
     'Paste': '粘贴',
     'Select All': '全选',
     'Undo': '撤销',
-    'Redo': '重做'
+    'Redo': '重做',
+    'Inspect': '检查元素',
+    'Inspect Element': '检查元素'
 };
 
 function translateContextMenuLabel(rawLabel) {
@@ -275,13 +275,13 @@ function registerIpcHandlers(storageManager, deps = {}) {
         }
         const t = (0, wsl_1.windowsToDistroPath)(picked, distro);
         if (t.error) {
-            electron_1.dialog.showErrorBox('Cannot open folder', t.error);
+            electron_1.dialog.showErrorBox('无法打开文件夹', t.error);
             return undefined;
         }
         if (t.warning) {
             void electron_1.dialog.showMessageBox({
                 type: 'warning',
-                message: 'Folder is on the Windows filesystem',
+                message: '文件夹位于 Windows 文件系统中',
                 detail: t.warning,
             });
         }
@@ -290,7 +290,7 @@ function registerIpcHandlers(storageManager, deps = {}) {
     localOnly('dialog:open-workspace', async () => {
         const result = await electron_1.dialog.showOpenDialog({
             properties: ['openDirectory', 'createDirectory'],
-            title: 'Open workspace',
+            title: '打开工作区',
             defaultPath: await dialogDefaultPath(),
         });
         if (result.canceled || result.filePaths.length === 0) {
@@ -328,7 +328,7 @@ function registerIpcHandlers(storageManager, deps = {}) {
     localOnly('dialog:open-workspaces', async () => {
         const result = await electron_1.dialog.showOpenDialog({
             properties: ['openDirectory', 'createDirectory', 'multiSelections'],
-            title: 'Open workspaces',
+            title: '打开多个工作区',
             defaultPath: await dialogDefaultPath(),
         });
         if (result.canceled || result.filePaths.length === 0) {
@@ -555,12 +555,10 @@ function registerIpcHandlers(storageManager, deps = {}) {
         // The sender's own window: each window has its own overlay, and a theme
         // change reaches every window's renderer, focused or not.
         const win = windowForSender(event?.sender);
-        // Windows and Linux windows both get a native caption-button overlay
-        // (see createWindow in utils.ts), so keep them in sync; macOS has none.
-        // A window whose page draws its own buttons (Insiders by default, or
-        // --custom-window-controls) has no overlay to update (Electron would
-        // throw), so do nothing for it. Asked per window, not per app: SSH
-        // windows keep the native buttons (see createWindow), so update theirs.
+        // Only SSH windows on Windows and Linux have a native caption-button
+        // overlay to keep in sync (see createWindow in utils.ts). macOS has
+        // none, and a window whose page draws its own buttons (every local
+        // Windows and Linux window) has none to update (Electron would throw).
         if (win && !(0, utils_1.isMacOS)() && !(0, utils_1.hasCustomWindowControls)(win)) {
             // Omit a missing height: Electron keeps the fields it isn't given, so
             // a colors-only update must not reset a taller titlebar's buttons.
@@ -1196,23 +1194,23 @@ function registerIpcHandlers(storageManager, deps = {}) {
     localOnly('script-jail:warm', async (event) => {
         return (0, scriptJail_1.warmScriptJail)(event?.sender, event?.senderFrame);
     });
-        (0, wcvIpcHandlers_1.registerWcvIpcHandlers)(undefined, undefined, storageManager);
+    (0, wcvIpcHandlers_1.registerWcvIpcHandlers)(undefined, undefined, storageManager);
 
     // Dynamic i18n rules (supports Ctrl + R live hot-reloading)
     electron_1.ipcMain.on('i18n:get-dynamic-rules-sync', (event) => {
         try {
             const candidatePaths = [
-                node_path.join(process.resourcesPath || '', 'dynamic_rules.json'),
-                node_path.join(process.env.LOCALAPPDATA || '', 'Programs', 'antigravity', 'dynamic_rules.json'),
-                node_path.join(process.env.LOCALAPPDATA || '', 'Programs', 'antigravity', 'resources', 'dynamic_rules.json'),
-                node_path.join(process.env.USERPROFILE || '', '.antigravity', 'dynamic_rules.json'),
+                path.join(process.resourcesPath || '', 'dynamic_rules.json'),
+                path.join(process.env.LOCALAPPDATA || '', 'Programs', 'antigravity', 'dynamic_rules.json'),
+                path.join(process.env.LOCALAPPDATA || '', 'Programs', 'antigravity', 'resources', 'dynamic_rules.json'),
+                path.join(process.env.USERPROFILE || '', '.antigravity', 'dynamic_rules.json'),
                 'D:\\AI\\Antigravity\\Antigravity汉化\\dynamic_rules.json',
             ];
             let merged = {};
             for (const p of candidatePaths) {
-                if (node_fs.existsSync(p)) {
+                if (fsSync.existsSync(p)) {
                     try {
-                        const content = node_fs.readFileSync(p, 'utf-8');
+                        const content = fsSync.readFileSync(p, 'utf-8');
                         const parsed = JSON.parse(content);
                         Object.assign(merged, parsed);
                     } catch (e) {
