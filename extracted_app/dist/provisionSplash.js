@@ -73,7 +73,7 @@ function createProvisionSplash(distro) {
   <body>
     <div class="stack">
       <div class="spinner"></div>
-      <div>Setting up WSL: ${escapeHtml(distro)}</div>
+      <div>正在配置 WSL：${escapeHtml(distro)}</div>
       <div id="status">&nbsp;</div>
     </div>
   </body>

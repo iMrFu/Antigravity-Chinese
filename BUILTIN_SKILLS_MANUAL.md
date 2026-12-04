@@ -11,7 +11,8 @@
 
 | 客户端版本 | 升级发布时间 | 内置技能变更类型 | 技能名称 | 核心能力演进与新增价值 |
 | :--- | :---: | :---: | :--- | :--- |
-| **v2.37.0**<br>*(当前最新)* | **2026/12/02** | **重要升级** | `generative_ui`<br>*(无新增内置技能)* | 核心演进：模型选择器套餐升级引导与 `View Usage` 20% 低额度预警、消息框拖入链接/侧边栏会话直接提及、企业禁用 Marketplace 提示、独立 `agy-mcp-app://` WebView 沙箱视图；内置技能 `generative_ui` 获得重要规范升级，明确 gstatic Tailwind 白名单、Canvas `themechange` 实时主题联动、`<= 450px` 内嵌微组件与独立侧窗格工件分界及移动端 ~360px 响应式约束。内置技能总数维持 16 项不变。 |
+| **v2.38.0**<br>*(当前最新)* | **2026/12/04** | **技能升级** | `automation`、`mcp-app-development`、`swarm_monitor`、`swarm_narrator`<br>*(无新增内置技能)* | 核心演进：支持定时自动化在**同一对话中持续运行**（`--reuse-conversation`）、屏幕共享隐去姓名/邮箱开关、个人版消息框上下文与配额指示器、内置浏览器标签默认静音与分站 Cookie 管理/Chrome 导入、大文件自动降级为路径引用、Windows Computer Use 底层架构落地；同步升级 4 个内置技能：`automation` 新增 `--reuse-conversation` 同会话续跑及权限试跑机制，`mcp-app-development` 完善 `aux_pane` 侧栏更新与限制说明，`swarm_monitor`/`swarm_narrator` 全面适配多频道隔离 (`Channels`) 与视觉进度轴 (`Progress reel`)。内置技能总数维持 16 项不变。 |
+| **v2.37.0** | 2026/12/02 | **重要升级** | `generative_ui`<br>*(无新增内置技能)* | 核心演进：模型选择器套餐升级引导与 `View Usage` 20% 低额度预警、消息框拖入链接/侧边栏会话直接提及、企业禁用 Marketplace 提示、独立 `agy-mcp-app://` WebView 沙箱视图；内置技能 `generative_ui` 获得重要规范升级，明确 gstatic Tailwind 白名单、Canvas `themechange` 实时主题联动、`<= 450px` 内嵌微组件与独立侧窗格工件分界及移动端 ~360px 响应式约束。内置技能总数维持 16 项不变。 |
 | **v2.36.0** | 2026/11/28 | **底层升级** | *(无新增内置技能)* | 核心演进：侧边栏最大化浮动输入框 (Floating Composer)、自动模式放宽项目外受版本控制代码编辑、语音通话上下文无损继承、新增 `~/.agents/skills` 技能目录发现机制、支持远程云自动化 Google 浏览器授权；`automation` 技能适配远程云端自动化。内置技能总数维持 16 项不变。 |
 | **v2.35.2** | 2026/11/26 | **日常维护** | *(无新增内置技能)* | 核心交互修复：解除会话执行轮次中的模型选择器锁定限制，允许在多轮对话运行中随时切换模型以备下一条追问或 `/btw` 分支提问，并展示精确生效时机 Tooltip。内置技能总数维持 16 项不变。 |
 | **v2.35.0 / v2.35.1** | 2026/11/25 | **全新新增** | **`conversations`** | **会话全生命周期管理 API 技能**。通过底层 Connect HTTP+JSON 协议，允许智能体或自动化脚本直接程序化创建新会话、列出历史、读取元数据与运行状态、重命名、归档 (Archive)、置顶固定 (Pin)、加星标 (Star)、打标签 (Tag)、分组与永久物理删除会话。 |
@@ -49,9 +50,9 @@
 
 ### 2. 微应用与界面渲染类
 
-#### 📌 `mcp-app-development` (v2.34 最新)
+#### 📌 `mcp-app-development` (v2.38 规范完善)
 * **技能名称**：`mcp-app-development`
-* **功能描述**：用于开发遵循 SEP-1865 标准的 MCP Apps！使 MCP 工具不仅能返回纯文本或 JSON，更能提供单文件 HTML 资源（`ui://` 协议，MIME: `text/html;profile=mcp-app`），在对话流内嵌卡片、辅助侧窗格（Aux Pane）或全屏侧边栏中渲染为双向交互的桌面级 Web 应用。
+* **功能描述**：用于开发遵循 SEP-1865 标准的 MCP Apps！使 MCP 工具不仅能返回纯文本或 JSON，更能提供单文件 HTML 资源（`ui://` 协议，MIME: `text/html;profile=mcp-app`，上限 10 MiB / 轨迹数据上限 1 MiB），在对话流内嵌卡片、辅助侧窗格（`aux_pane`，重复调用同一工具可实时刷新面板）或全屏侧边栏（`global`）中渲染为双向交互的桌面级 Web 应用，并支持 `com.google.antigravity/toggle-aux-pane` 文件视图联动扩展。
 * **一键调用提示词**：
   > “请依据 `mcp-app-development` 技能规范，指导我编写一个支持在辅助侧边栏展示的数据库表结构可视化微应用，并给出 FastMCP 服务端与 React 前端 SDK 的完整对接代码。”
 
@@ -80,9 +81,9 @@
 * **功能描述**：用于管理在共享留言板上协同工作的智能体群。支持动态孵化 Worker、分发任务简报 (Brief)、切换模型、共享或隔离 Git 工作区副本。
 * **触发方式**：直接在输入框输入 `/swarm` 或在提示词中显式调用。
 
-#### 📌 `swarm_monitor` & `swarm_narrator`
-* **`swarm_monitor`**：后台守护，定时检测蜂群是否陷入死锁或长时间无输出，并定向呼叫关键成员脱困。
-* **`swarm_narrator`**：在多 Agent 协同期间提取全局状态摘要，向用户呈现清晰简练的进展报告。
+#### 📌 `swarm_monitor` & `swarm_narrator` (v2.38 支持多频道与进度轴)
+* **`swarm_monitor`**：后台巡检守护进程，全面支持多频道隔离（`Channels`），定时检测全员陷入等待僵局或未 `@` 接收者的频道消息，按规则定向呼叫关键成员脱困，并支持 3 次未响应退避及空闲休眠（`@monitor resume` 唤醒）。
+* **`swarm_narrator`**：在多 Agent 协同期间只读监测全部频道与留言板，生成包含目标/线程分组、注意清单的 `view.json`，在涉及 UI 改动时自动维护视觉截图进度轴 (`Progress reel`，2~24 帧)，或按需构建受沙箱保护的自定义 `view.html`。
 
 ---
 
@@ -109,9 +110,9 @@
 
 ### 5. 任务自动化与复杂工作流编排
 
-#### 📌 `automation`
+#### 📌 `automation` (v2.38 新增同会话持续运行)
 * **技能名称**：`automation`
-* **功能描述**：引导设计定时后台自动化任务（如每日早间邮件简报、周期性代码同步、夜间自动化回归测试）。
+* **功能描述**：通过 5 轮交互引导设计定时后台自动化任务（`sidecar.json`）。支持“每次新建对话”或借助 `--reuse-conversation` 参数“**在同一未归档对话中持续运行**”（适用于每日对比、长期追踪场景）；并支持在创建后引导单次试跑，自动精确收集并收口 `agent_permissions` 最小权限集。
 * **触发方式**：输入 `/automation` 或触发调度对话。
 
 #### 📌 `run-workflow`

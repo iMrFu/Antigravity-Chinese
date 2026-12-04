@@ -559,11 +559,11 @@
         id: "sk-mcp-app-development",
         group: "builtin",
         status: "active",
-        name: "mcp-app-development (2026.11最新)",
+        name: "mcp-app-development (v2.38最新)",
         title: "MCP 原生前端微应用开发与调试",
         plugin: "系统内置 (Builtin)",
         icon: "🛠️",
-        desc: "【2026.11最新更新】基于 SEP-1865 国际标准开发 Antigravity 原生 MCP Apps！让 MCP 工具执行结果直接以交互式独立 Web UI 形式渲染在对话流内嵌、侧边 Aux Pane 栏或全屏面板中，支持双向 JSON-RPC 通信与上下文挂载。",
+        desc: "【v2.38完善】基于 SEP-1865 国际标准开发 Antigravity 原生 MCP Apps！让工具返回 10 MiB 以内的单文件 HTML（ui://），渲染在内嵌卡片、可实时刷新的 Aux Pane 侧窗格或左侧全屏面板中，支持双向 JSON-RPC、上下文挂载与文件视图联动扩展。",
         scenarios: [
           "为自建的 MCP 工具增加一个美观可视化的前端操作面板",
           "开发交互式任务看板、实时监控仪表盘或参数调整器",
@@ -632,7 +632,7 @@
         title: "蜂群死锁与停滞巡检守护监视器",
         plugin: "系统内置 (Builtin)",
         icon: "🛡️",
-        desc: "蜂群团队专属的后台守护角色。基于 Cron 定时循环巡检留言板，当发现协调员和所有 Worker 都在挂起等待、陷入死锁时，主动定位卡点原因，并精准向能够推进进展的成员发送唤醒消息打破僵局。",
+        desc: "蜂群团队专属的后台守护角色。全面观测主板与隔离频道（Channels），基于 Cron 定时巡检并在全员等待僵局时定位卡点精准唤醒脱困，支持多轮未响应退避、空转休眠与服务器重启后一键唤醒恢复。",
         scenarios: [
           "多智能体蜂群并发运行中，防止因互相依赖或等待造成全员停滞",
           "无人值守长程多 Agent 任务的健康度守护"
@@ -649,7 +649,7 @@
         title: "蜂群全景进展汇报员与看板生成器",
         plugin: "系统内置 (Builtin)",
         icon: "📰",
-        desc: "蜂群系统中的专属观察员。它不直接参与写代码，而是实时盯紧留言板动态，将多 Agent 复杂的执行过程实时转化为人类易读的结构化 view.json 与动态可视化 view.html 概览看板，让用户一眼看懂团队当前进展。",
+        desc: "蜂群系统中的专属观察员。只读跟踪所有频道与留言板动态，将多 Agent 协作产出聚合为按目标/线程分组的 view.json（并在 UI 变更场景下生成 2~24 帧 Progress reel 视觉进展轴），或生成自定义沙箱看板 view.html。",
         scenarios: [
           "实时生成直观的多智能体任务进度大屏",
           "向用户汇总多 Agent 的当前阶段里程碑与关键阻碍"
@@ -742,7 +742,7 @@
         title: "自动化后台任务向导",
         plugin: "系统内置 (Builtin)",
         icon: "🤖",
-        desc: "交互式设计和创建后台计划自动化任务，支撑 /automation 命令。",
+        desc: "5 轮交互式引导设计后台计划自动化任务（支撑 /automation）。v2.38 起支持通过 --reuse-conversation 让每次定时触发在同一对话中连续接力运行，并支持试跑自动收口最小授权规则。",
         scenarios: ["设计周期性自动运行脚本", "配置后台定时任务向导"],
         example: "请调用 automation 技能，引导我配置一个每天上午 9 点自动归档文件的后台定时任务",
         productivity: "★★★★☆",

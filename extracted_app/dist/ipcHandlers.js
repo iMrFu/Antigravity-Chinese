@@ -60,6 +60,8 @@ const utils_1 = require("./utils");
 const windowState_1 = require("./windowState");
 const hubZoom_1 = require("./hubZoom");
 const wcvBrowserRegistry_1 = require("./wcvBrowserRegistry");
+const chromeCookieImportIpc_1 = require("./chromeCookieImportIpc");
+const webviewCookieSites_1 = require("./webviewCookieSites");
 const wcvIpcHandlers_1 = require("./wcvIpcHandlers");
 const guestDialogController_1 = require("./guestDialogController");
 const guestFileChooserController_1 = require("./guestFileChooserController");
@@ -323,6 +325,10 @@ function registerIpcHandlers(storageManager, deps = {}) {
             return null;
         }
     });
+    // Built-in browser cookie and site data controls (Settings → Browser).
+    // Only the Hub renderer's own main frame: not guests, guest popups,
+    // auxiliary windows or SSH windows, and a missing senderFrame fails closed.
+    (0, webviewCookieSites_1.registerWebviewCookieSiteHandlers)(localOnly, wcvIpcHandlers_1.isAuthorizedHubMainFrameEvent);
     // Like 'dialog:open-workspace' but allows selecting multiple folders,
     // returning an array of paths (empty if cancelled).
     localOnly('dialog:open-workspaces', async () => {
@@ -1193,6 +1199,9 @@ function registerIpcHandlers(storageManager, deps = {}) {
     });
     localOnly('script-jail:warm', async (event) => {
         return (0, scriptJail_1.warmScriptJail)(event?.sender, event?.senderFrame);
+    });
+    (0, chromeCookieImportIpc_1.registerChromeCookieImportIpcHandlers)(localOnly, {
+        isEnabled: deps.isChromeCookieImportEnabled,
     });
     (0, wcvIpcHandlers_1.registerWcvIpcHandlers)(undefined, undefined, storageManager);
 

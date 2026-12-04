@@ -41,6 +41,7 @@ const notificationAPI = {
             if (typeof options.body === 'string') {
                 options.body = options.body
                     .replace(/Requesting\s+(?:your\s+)?permission\s+in\s+(?:the\s+)?Terminal[:：]?\s*/gi, '正在终端中请求您的权限：\n')
+                    .replace(/Requesting\s+(?:your\s+)?permission\s+(?:in|from)\s+(?:the\s+)?[Bb]rowser[:：]?\s*/gi, '正在请求浏览器权限：\n')
                     .replace(/Requesting\s+(?:your\s+)?permission\s+to\s+open\s+URL[:：]?\s*/gi, '正在请求打开网址的权限：\n')
                     .replace(/Requesting\s+(?:your\s+)?permission\s+to\s+execute\s+JavaScript[:：]?\s*/gi, '正在请求执行 JavaScript 的权限：\n')
                     .replace(/Requesting\s+(?:your\s+)?permission[:：]?\s*/gi, '正在请求您的权限：\n')
@@ -273,6 +274,12 @@ const electronNativeAPI = {
     },
     allowWebviewCertificate: (webContentsId, url) => electron_1.ipcRenderer.invoke('webview:allow-certificate', webContentsId, url),
     clearWebviewSiteData: (webContentsId, origin) => electron_1.ipcRenderer.invoke('webview:clear-site-data', webContentsId, origin),
+    listChromeProfiles: () => electron_1.ipcRenderer.invoke('list-chrome-profiles'),
+    listChromeCookieSites: (profileId) => electron_1.ipcRenderer.invoke('list-chrome-cookie-sites', profileId),
+    importChromeCookiesForSite: (partition, profileId, site) => electron_1.ipcRenderer.invoke('import-chrome-cookies-for-site', partition, profileId, site),
+    listWebviewCookieSites: (partition) => electron_1.ipcRenderer.invoke('webview:list-cookie-sites', partition),
+    clearWebviewCookiesForSite: (partition, site) => electron_1.ipcRenderer.invoke('webview:clear-cookies-for-site', partition, site),
+    clearAllWebviewData: (partition) => electron_1.ipcRenderer.invoke('webview:clear-all-data', partition),
     onWebviewOpenNewTab: (callback) => {
         const handler = (_event, url, webContentsId) => {
             callback(url, webContentsId);
@@ -477,10 +484,42 @@ function createRemoteSshRemoteAPI() {
         },
     };
 }
+const STOP_ALL_SOURCES = ['tray', 'shortcut', 'viewer', 'pane'];
+function stopAllEventOf(v) {
+    if (!v || typeof v !== 'object') {
+        return undefined;
+    }
+    const o = v;
+    const n = o['stoppedAgents'];
+    const src = STOP_ALL_SOURCES.find((s) => s === o['source']);
+    if (typeof n !== 'number' || !Number.isInteger(n) || n < 0 || !src) {
+        return undefined;
+    }
+    return { stoppedAgents: n, source: src };
+}
 function actorIdsOf(v) {
     return Array.isArray(v)
         ? v.filter((x) => typeof x === 'string').slice(0, 32)
         : [];
+}
+function activeAgentScopesOf(v) {
+    if (!Array.isArray(v)) {
+        return [];
+    }
+    const out = [];
+    for (const item of v) {
+        if (out.length >= 32) {
+            break;
+        }
+        if (!item || typeof item !== 'object') {
+            continue;
+        }
+        const { actorId, rootConversationId } = item;
+        if (typeof actorId === 'string' && typeof rootConversationId === 'string') {
+            out.push({ actorId, rootConversationId });
+        }
+    }
+    return out;
 }
 function permissionsOf(v) {
     const o = (v && typeof v === 'object' ? v : {});
@@ -488,6 +527,10 @@ function permissionsOf(v) {
         accessibility: o['accessibility'] === true,
         screenRecording: o['screenRecording'] === true,
         screenRecordingNeedsRelaunch: o['screenRecordingNeedsRelaunch'] === true,
+        // One of the two known names; anything else reads as the old one.
+        accessibilityPaneName: o['accessibilityPaneName'] === 'Device Control and Data Access'
+            ? 'Device Control and Data Access'
+            : 'Accessibility',
     };
 }
 const PANE_REGISTRATIONS = [
@@ -505,6 +548,153 @@ function openSettingsResultOf(v) {
         promptedThisSession: o['promptedThisSession'] === true,
         guide: o['guide'] === 'shown' ? 'shown' : 'unavailable',
         appName: typeof name === 'string' ? name.slice(0, 256) : '',
+    };
+}
+/** P0-1B: a parked confirmation from main, only its known fields. */
+function parkedConfirmationOf(v) {
+    if (!v || typeof v !== 'object') {
+        return null;
+    }
+    const o = v;
+    const s = (k, max = 500) => typeof k === 'string' ? k.slice(0, max) : '';
+    const sn = (k, max = 500) => typeof k === 'string' && k ? k.slice(0, max) : null;
+    const el = (o['element'] && typeof o['element'] === 'object' ? o['element'] : {});
+    const crop = o['cropDataUrl'];
+    return {
+        category: s(o['category'], 16),
+        source: o['source'] === 'layer2' ? 'layer2' : 'layer1',
+        ruleId: s(o['ruleId'], 64),
+        appName: s(o['appName'], 120),
+        bundleId: s(o['bundleId'], 255),
+        windowTitle: s(o['windowTitle'], 120),
+        element: {
+            role: s(el['role'], 40),
+            subrole: s(el['subrole'], 40),
+            label: s(el['label'], 120),
+        },
+        method: s(o['method'], 64),
+        textToSend: sn(o['textToSend']),
+        recipient: sn(o['recipient'], 120),
+        host: sn(o['host'], 120),
+        secureField: o['secureField'] === true,
+        agentSays: null,
+        expiresAtMs: typeof o['expiresAtMs'] === 'number' ? o['expiresAtMs'] : 0,
+        canApprove: o['canApprove'] === true && o['secureField'] !== true,
+        cropDataUrl: typeof crop === 'string' && crop.startsWith('data:image/png;base64,')
+            ? crop
+            : null,
+    };
+}
+const CONFIRM_REFUSALS = [
+    'unavailable',
+    'not_shown',
+    'too_soon',
+    'not_focused',
+    'no_user_activation',
+    'cannot_approve',
+    'already_decided',
+];
+/** P0-1B: main's answer to confirmParkedOp. */
+function confirmResultOf(v) {
+    const o = (v && typeof v === 'object' ? v : {});
+    if (o['ok'] === true) {
+        return { ok: true };
+    }
+    const r = CONFIRM_REFUSALS.find((x) => x === o['reason']);
+    return { ok: false, reason: r ?? 'unavailable' };
+}
+/** A real user gesture in this frame (transient user activation). */
+function userActivated() {
+    const a = globalThis.navigator?.userActivation;
+    return a?.isActive === true;
+}
+const OK_REASONS = [
+    'invalid',
+    'denied',
+    'never_always',
+    'unavailable',
+    'full',
+    'not_focused',
+    'no_user_activation',
+    'cannot_always',
+];
+const CONSENT_REFUSALS = [
+    'unavailable',
+    'not_shown',
+    'too_soon',
+    'not_focused',
+    'no_user_activation',
+    'cannot_always',
+    'denied',
+];
+/** P0-1A H2: main's consent card view, only its known fields. */
+function appConsentOf(v) {
+    if (!v || typeof v !== 'object') {
+        return null;
+    }
+    const o = v;
+    const tiers = ['denied', 'never_always', 'normal'];
+    const tier = tiers.find((t) => t === o['tier']);
+    if (typeof o['token'] !== 'string' ||
+        !/^[A-Za-z0-9_-]{22}$/.test(o['token']) ||
+        typeof o['bundleId'] !== 'string' ||
+        !tier) {
+        return null;
+    }
+    const icon = o['iconDataUrl'];
+    return {
+        token: o['token'],
+        bundleId: o['bundleId'].slice(0, 255),
+        name: typeof o['name'] === 'string' ? o['name'].slice(0, 256) : '',
+        iconDataUrl: typeof icon === 'string' && icon.startsWith('data:image/png;base64,')
+            ? icon
+            : null,
+        tier,
+        canAlways: o['canAlways'] === true && tier === 'normal',
+        identityVerified: o['identityVerified'] === true,
+    };
+}
+/** Main's {ok} answer, only its known fields. */
+function okOf(v) {
+    const o = (v && typeof v === 'object' ? v : {});
+    if (o['ok'] === true) {
+        return { ok: true };
+    }
+    const r = OK_REASONS.find((x) => x === o['reason']);
+    return { ok: false, reason: r ?? 'unavailable' };
+}
+/** P0-1A: main's app policies, only their known fields. */
+function appPoliciesOf(v) {
+    const o = (v && typeof v === 'object' ? v : {});
+    const statuses = ['none', 'ok', 'tampered', 'unavailable'];
+    const tiers = ['denied', 'never_always', 'normal'];
+    const status = statuses.find((s) => s === o['status']) ?? 'none';
+    const apps = Array.isArray(o['apps']) ? o['apps'].slice(0, 64) : [];
+    return {
+        status,
+        apps: apps.flatMap((a) => {
+            const x = (a && typeof a === 'object' ? a : {});
+            const policy = x['policy'] === 'always' || x['policy'] === 'never'
+                ? x['policy']
+                : undefined;
+            if (typeof x['bundleId'] !== 'string' || !policy) {
+                return [];
+            }
+            return [
+                {
+                    bundleId: x['bundleId'].slice(0, 255),
+                    name: typeof x['name'] === 'string' ? x['name'].slice(0, 256) : '',
+                    iconDataUrl: typeof x['iconDataUrl'] === 'string' &&
+                        x['iconDataUrl'].startsWith('data:image/png;base64,')
+                        ? x['iconDataUrl']
+                        : null,
+                    policy,
+                    tier: tiers.find((t) => t === x['tier']) ?? 'normal',
+                    identityVerified: x['identityVerified'] === true,
+                    lastUsedAt: typeof x['lastUsedAt'] === 'number' ? x['lastUsedAt'] : null,
+                },
+            ];
+        }),
     };
 }
 const computerPreviewAPI = {
@@ -540,6 +730,16 @@ const computerPreviewAPI = {
             electron_1.ipcRenderer.removeListener('computer-preview:active-agents', handler);
         };
     },
+    getActiveAgentScopes: async () => activeAgentScopesOf(await electron_1.ipcRenderer.invoke('computer-preview:get-active-agent-scopes')),
+    onActiveAgentScopes: (callback) => {
+        const handler = (_event, scopes) => {
+            callback(activeAgentScopesOf(scopes));
+        };
+        electron_1.ipcRenderer.on('computer-preview:active-agent-scopes', handler);
+        return () => {
+            electron_1.ipcRenderer.removeListener('computer-preview:active-agent-scopes', handler);
+        };
+    },
     getPermissions: async () => permissionsOf(await electron_1.ipcRenderer.invoke('computer-permissions:get')),
     openPermissionSettings: async (pane) => {
         if (pane !== 'accessibility' && pane !== 'screenRecording') {
@@ -553,8 +753,110 @@ const computerPreviewAPI = {
     relaunchApp: async () => {
         await electron_1.ipcRenderer.invoke('computer-permissions:relaunch');
     },
+    syncAgentAttention: async (state) => {
+        try {
+            await electron_1.ipcRenderer.invoke('computer-permissions:sync-attention', state);
+        }
+        catch (_e) {
+            // Computer use is off (no handler) or the snapshot was refused.
+        }
+    },
+    getParkedConfirmation: async (displayId) => {
+        if (typeof displayId !== 'string' ||
+            !/^[A-Za-z0-9_-]{22}$/.test(displayId)) {
+            return null;
+        }
+        try {
+            return parkedConfirmationOf(await electron_1.ipcRenderer.invoke('computer-permissions:get-parked-confirmation', displayId));
+        }
+        catch (_e) {
+            return null; // computer use is off
+        }
+    },
+    confirmParkedOp: async (displayId, choice) => {
+        if (!userActivated()) {
+            return { ok: false, reason: 'no_user_activation' };
+        }
+        try {
+            return confirmResultOf(await electron_1.ipcRenderer.invoke('computer-permissions:confirm-parked-op', displayId, choice));
+        }
+        catch (_e) {
+            return { ok: false, reason: 'unavailable' };
+        }
+    },
+    getAppPolicies: async (opts) => {
+        try {
+            return appPoliciesOf(await electron_1.ipcRenderer.invoke('computer-permissions:get-app-policies', opts?.icons === true ? { icons: true } : {}));
+        }
+        catch (_e) {
+            return { status: 'none', apps: [] };
+        }
+    },
+    setAppPolicy: async (bundleId, choice, name) => {
+        if (!userActivated()) {
+            return { ok: false, reason: 'no_user_activation' };
+        }
+        try {
+            return okOf(await electron_1.ipcRenderer.invoke('computer-permissions:set-app-policy', bundleId, choice, name));
+        }
+        catch (_e) {
+            return { ok: false, reason: 'unavailable' };
+        }
+    },
+    getAppConsent: async (appKey) => {
+        if (typeof appKey !== 'string' ||
+            appKey.length === 0 ||
+            appKey.length > 255) {
+            return null;
+        }
+        try {
+            return appConsentOf(await electron_1.ipcRenderer.invoke('computer-permissions:get-app-consent', appKey));
+        }
+        catch (_e) {
+            return null; // computer use is off
+        }
+    },
+    setAppPolicyFromCard: async (token, choice) => {
+        if (!userActivated()) {
+            return { ok: false, reason: 'no_user_activation' };
+        }
+        const v = await electron_1.ipcRenderer
+            .invoke('computer-permissions:set-app-policy-from-card', token, choice)
+            .catch(() => undefined);
+        const o = (v && typeof v === 'object' ? v : {});
+        if (o['ok'] === true) {
+            return { ok: true };
+        }
+        return {
+            ok: false,
+            reason: CONSENT_REFUSALS.find((x) => x === o['reason']) ?? 'unavailable',
+        };
+    },
+    revokeAllAlways: async () => {
+        if (!userActivated()) {
+            return { ok: false, reason: 'no_user_activation' };
+        }
+        try {
+            return okOf(await electron_1.ipcRenderer.invoke('computer-permissions:revoke-all-always'));
+        }
+        catch (_e) {
+            return { ok: false, reason: 'unavailable' };
+        }
+    },
     stopAll: async () => {
         await electron_1.ipcRenderer.invoke('computer-preview:stop-all');
+    },
+    onStopAll: (callback) => {
+        const handler = (_event, raw) => {
+            const e = stopAllEventOf(raw);
+            if (e) {
+                callback(e);
+            }
+        };
+        electron_1.ipcRenderer.on('computer-preview:stopped-all', handler);
+        return () => {
+            electron_1.ipcRenderer.removeListener('computer-preview:stopped-all', handler);
+        };
     },
     stopAgent: async (actorId) => {
         await electron_1.ipcRenderer.invoke('computer-preview:stop-agent', actorId);
@@ -7860,6 +8162,83 @@ if (!isRemoteWindow) {
         }
         if (/^Live$/i.test(trimmed)) {
             return leadingSpace + '实时连接' + trailingSpace;
+        }
+
+
+        // === Batch 18: v2.38.0 Continuing Automations, Privacy Toggle, Quota Indicator, Cookies & Frost ===
+        if (/^Runs\s+in$/i.test(trimmed)) {
+            return leadingSpace + '运行对话' + trailingSpace;
+        }
+        if (/^Same\s+conversation\s+each\s+run$/i.test(trimmed)) {
+            return leadingSpace + '每次均在同一对话中继续' + trailingSpace;
+        }
+        if (/^New\s+conversation\s+each\s+run$/i.test(trimmed)) {
+            return leadingSpace + '每次均新建对话' + trailingSpace;
+        }
+        if (/^Hide\s+name\s+and\s+email$/i.test(trimmed)) {
+            return leadingSpace + '隐藏姓名和邮箱' + trailingSpace;
+        }
+        if (/^Mask\s+your\s+display\s+name,\s*email\s+address,?\s+and\s+profile\s+photo/i.test(trimmed)) {
+            return leadingSpace + '在屏幕共享或直播时隐藏您的显示名称、电子邮箱和头像。' + trailingSpace;
+        }
+        if (/^(?:Message\s+box\s+)?context\s+(?:and|&)\s+quota\s+indicator$/i.test(trimmed)) {
+            const hasBox = /^message\s+box/i.test(trimmed);
+            return leadingSpace + (hasBox ? '输入框上下文与配额指示器' : '上下文与配额指示器') + trailingSpace;
+        }
+        if (/^Show\s+context\s+(?:and|&)\s+quota\s+indicator$/i.test(trimmed)) {
+            return leadingSpace + '显示上下文与配额指示器' + trailingSpace;
+        }
+        if (/^Clear\s+all\s+(?:built-in\s+)?browser\s+data$/i.test(trimmed)) {
+            return leadingSpace + '清除所有内置浏览器数据' + trailingSpace;
+        }
+        if (/^Clear\s+cookies$/i.test(trimmed)) {
+            return leadingSpace + '清除 Cookie' + trailingSpace;
+        }
+        if (/^Manage\s+cookies$/i.test(trimmed)) {
+            return leadingSpace + '管理 Cookie' + trailingSpace;
+        }
+        if (/^Import\s+(?:cookies\s+)?from\s+Chrome$/i.test(trimmed)) {
+            return leadingSpace + '从 Chrome 导入 Cookie' + trailingSpace;
+        }
+        if (/^(?:Clear|Delete)\s+cookies\s+for\s+(.+)$/i.test(trimmed)) {
+            const m = trimmed.match(/^(?:Clear|Delete)\s+cookies\s+for\s+(.+)$/i);
+            if (m) return leadingSpace + `清除 ${m[1]} 的 Cookie` + trailingSpace;
+        }
+        if (/^(\d+)\s+cookies?$/i.test(trimmed)) {
+            const m = trimmed.match(/^(\d+)\s+cookies?$/i);
+            if (m) return leadingSpace + `${m[1]} 个 Cookie` + trailingSpace;
+        }
+        if (/^(\d+)\s+sites?$/i.test(trimmed)) {
+            const m = trimmed.match(/^(\d+)\s+sites?$/i);
+            if (m) return leadingSpace + `${m[1]} 个站点` + trailingSpace;
+        }
+        if (/^Frost\s+(?:and|&)\s+Snow\s+Dust$/i.test(trimmed)) {
+            return leadingSpace + '冰霜与雪尘特效' + trailingSpace;
+        }
+        if (/^Hide\s+snow$/i.test(trimmed)) {
+            return leadingSpace + '隐藏飘雪' + trailingSpace;
+        }
+        if (/^Send\s+Immediately$/i.test(trimmed)) {
+            return leadingSpace + '立即发送' + trailingSpace;
+        }
+        if (/^Queued\s+Messages$/i.test(trimmed)) {
+            return leadingSpace + '排队消息' + trailingSpace;
+        }
+        if (/^Sends?\s+after\s+(?:the\s+)?current\s+tool\s+call\.?$/i.test(trimmed)) {
+            return leadingSpace + (trimmed.endsWith('.') ? '在当前工具调用结束后发送。' : '在当前工具调用结束后发送') + trailingSpace;
+        }
+        if (/^Showing\s+(\d+)\s+of\s+(\d+)(?:\s+files?)?$/i.test(trimmed)) {
+            const m = trimmed.match(/^Showing\s+(\d+)\s+of\s+(\d+)(?:\s+files?)?$/i);
+            if (m) return leadingSpace + `已显示 ${m[1]} / ${m[2]}` + trailingSpace;
+        }
+        if (/^Reconnect$/i.test(trimmed)) {
+            return leadingSpace + '重新连接' + trailingSpace;
+        }
+        if (/^Disconnect$/i.test(trimmed)) {
+            return leadingSpace + '断开连接' + trailingSpace;
+        }
+        if (/^Rate\s+(?:this|the)\s+call$/i.test(trimmed) || /^How\s+was\s+this\s+call\??$/i.test(trimmed)) {
+            return leadingSpace + '评价本次语音通话' + trailingSpace;
         }
 
         return null;
