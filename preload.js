@@ -1279,6 +1279,66 @@ if (!isRemoteWindow) {
 // DOM Translation Injector to localize the embedded React frontend settings and labels to Chinese.
 (() => {
     const translationMap = {
+        "System UI": "系统 UI",
+        "system ui": "系统 UI",
+        "Appears larger on mobile": "在移动设备上显示更大",
+        "appears larger on mobile": "在移动设备上显示更大",
+        "Seasonal touches": "节日氛围装饰",
+        "Seasonal Touches": "节日氛围装饰",
+        "seasonal touches": "节日氛围装饰",
+        "Small holiday details through Jan 1": "在 1 月 1 日前展示节日小彩蛋细节",
+        "Small holiday details through Jan 1.": "在 1 月 1 日前展示节日小彩蛋细节。",
+        "Legacy Light": "经典浅色",
+        "legacy light": "经典浅色",
+        "Legacy Dark": "经典深色",
+        "legacy dark": "经典深色",
+        "Reset to preset": "重置为预设",
+        "Reset to Preset": "重置为预设",
+        "reset to preset": "重置为预设",
+        "From a plugin": "来自插件",
+        "from a plugin": "来自插件",
+        ", from a plugin": "，来自插件",
+        "Background color picker": "背景颜色选择器",
+        "background color picker": "背景颜色选择器",
+        "Foreground color picker": "前景颜色选择器",
+        "foreground color picker": "前景颜色选择器",
+        "Accent color picker": "强调色选择器",
+        "accent color picker": "强调色选择器",
+        "Code Preview": "代码预览",
+        "Code preview": "代码预览",
+        "code preview": "代码预览",
+        "Chat Layout": "对话布局",
+        "Chat layout": "对话布局",
+        "chat layout": "对话布局",
+        "Markdown artifact width": "Markdown 生成物宽度",
+        "Markdown Artifact Width": "Markdown 生成物宽度",
+        "markdown artifact width": "Markdown 生成物宽度",
+        "Configure the default width of markdown artifacts.": "配置 Markdown 生成物的默认宽度。",
+        "Configure the default width of markdown artifacts": "配置 Markdown 生成物的默认宽度",
+        "Show how full the context window is next to the send button. Click it for a breakdown and to see your model quota.": "在发送按钮旁显示上下文窗口的占用比例。点击可查看详细构成及您的模型配额。",
+        "Show how full the context window is next to the send button. Click it for a breakdown and to see your model quota": "在发送按钮旁显示上下文窗口的占用比例。点击可查看详细构成及您的模型配额",
+        "Terminal placement": "终端显示位置",
+        "Terminal Placement": "终端显示位置",
+        "terminal placement": "终端显示位置",
+        "Choose where terminal sessions appear.": "选择终端会话显示的位置。",
+        "Choose where terminal sessions appear": "选择终端会话显示的位置",
+        "Bottom Panel": "底部面板",
+        "Bottom panel": "底部面板",
+        "bottom panel": "底部面板",
+        "Custom context menus": "自定义右键菜单",
+        "Custom Context Menus": "自定义右键菜单",
+        "custom context menus": "自定义右键菜单",
+        "Replace the default browser right-click menu with quick actions.": "使用快捷操作菜单替代浏览器默认右键菜单。",
+        "Replace the default browser right-click menu with quick actions": "使用快捷操作菜单替代浏览器默认右键菜单",
+        "Pick one of these themes under Preset in Settings > Appearance.": "请在 设置 > 外观 的“预设”中选择以下主题之一。",
+        "Pick one of these themes under Preset in Settings > Appearance": "请在 设置 > 外观 的“预设”中选择以下主题之一",
+        "Open Appearance": "打开外观设置",
+        "Open appearance": "打开外观设置",
+        "Clear search": "清除搜索",
+        "Clear Search": "清除搜索",
+        "Settings search results": "设置搜索结果",
+        "No settings match \u201c": "未找到匹配 “",
+        "No settings match \"": "未找到匹配 “",
         "Paid Pro": "付费 Pro",
         "Paid pro": "付费 Pro",
         "paid pro": "付费 Pro",
@@ -5418,7 +5478,7 @@ if (!isRemoteWindow) {
         const parent = node.parentElement;
         if (!parent) return false;
         try {
-            if (parent.closest('pre:not(.placeholder):not(.editor-placeholder), code:not(.placeholder):not(.editor-placeholder), script, style')) {
+            if (parent.closest('pre:not(.placeholder):not(.editor-placeholder), code:not(.placeholder):not(.editor-placeholder), .code-block, .font-mono.leading-relaxed, script, style')) {
                 return true;
             }
         } catch (_) {}
@@ -8241,6 +8301,121 @@ if (!isRemoteWindow) {
             return leadingSpace + '评价本次语音通话' + trailingSpace;
         }
 
+        // === Batch 19: Settings - Appearance Page Complete Localization ===
+        // 1. Font & Seasonal touches
+        if (/^System\s+UI$/i.test(trimmed)) {
+            return leadingSpace + '系统 UI' + trailingSpace;
+        }
+        if (/^Appears\s+larger\s+on\s+mobile$/i.test(trimmed)) {
+            return leadingSpace + '在移动设备上显示更大' + trailingSpace;
+        }
+        if (/^Seasonal\s+touches$/i.test(trimmed)) {
+            return leadingSpace + '节日氛围装饰' + trailingSpace;
+        }
+        if (/^Small\s+holiday\s+details\s+through\s+Jan\s+1\.?$/i.test(trimmed)) {
+            return leadingSpace + (trimmed.endsWith('.') ? '在 1 月 1 日前展示节日小彩蛋细节。' : '在 1 月 1 日前展示节日小彩蛋细节') + trailingSpace;
+        }
+
+        // 2. Theme Presets, Color Pickers, Contrast Warning & Code Preview
+        if (/^Legacy\s+Light$/i.test(trimmed)) {
+            return leadingSpace + '经典浅色' + trailingSpace;
+        }
+        if (/^Legacy\s+Dark$/i.test(trimmed)) {
+            return leadingSpace + '经典深色' + trailingSpace;
+        }
+        if (/^Reset\s+to\s+preset$/i.test(trimmed)) {
+            return leadingSpace + '重置为预设' + trailingSpace;
+        }
+        if (/^From\s+a\s+plugin$/i.test(trimmed)) {
+            return leadingSpace + '来自插件' + trailingSpace;
+        }
+        if (/^,\s*from\s+a\s+plugin$/i.test(trimmed)) {
+            return leadingSpace + '，来自插件' + trailingSpace;
+        }
+        if (/^(Background|Foreground|Accent)\s+color\s+picker$/i.test(trimmed)) {
+            const cMap = { 'background': '背景颜色选择器', 'foreground': '前景颜色选择器', 'accent': '强调色选择器' };
+            const key = trimmed.split(/\s+/)[0].toLowerCase();
+            return leadingSpace + (cMap[key] || '颜色选择器') + trailingSpace;
+        }
+        if (/^Low\s+contrast\s+ratio\s*\(([\d.]+:1)\)\.\s*Text\s+may\s+be\s+hard\s+to\s+read\.?$/i.test(trimmed)) {
+            const m = trimmed.match(/^Low\s+contrast\s+ratio\s*\(([\d.]+:1)\)\.\s*Text\s+may\s+be\s+hard\s+to\s+read\.?$/i);
+            if (m) {
+                return leadingSpace + `低对比度 (${m[1]})，文本可能难以阅读` + (trimmed.endsWith('.') ? '。' : '') + trailingSpace;
+            }
+        }
+        if (/^Code\s+Preview$/i.test(trimmed)) {
+            return leadingSpace + '代码预览' + trailingSpace;
+        }
+
+        // 3. Appearance -> Advanced Settings (Chat Layout, Terminal, Accessibility)
+        if (/^Chat\s+Layout$/i.test(trimmed)) {
+            return leadingSpace + '对话布局' + trailingSpace;
+        }
+        if (/^Markdown\s+artifact\s+width$/i.test(trimmed)) {
+            return leadingSpace + 'Markdown 生成物宽度' + trailingSpace;
+        }
+        if (/^Configure\s+the\s+default\s+width\s+of\s+markdown\s+artifacts\.?$/i.test(trimmed)) {
+            return leadingSpace + (trimmed.endsWith('.') ? '配置 Markdown 生成物的默认宽度。' : '配置 Markdown 生成物的默认宽度') + trailingSpace;
+        }
+        if (/^Show\s+how\s+full\s+the\s+context\s+window\s+is\s+next\s+to\s+the\s+send\s+button/i.test(trimmed)) {
+            return leadingSpace + '在发送按钮旁显示上下文窗口的占用比例。点击可查看详细构成及您的模型配额。' + trailingSpace;
+        }
+        if (/^Terminal\s+placement$/i.test(trimmed)) {
+            return leadingSpace + '终端显示位置' + trailingSpace;
+        }
+        if (/^Choose\s+where\s+terminal\s+sessions\s+appear\.?$/i.test(trimmed)) {
+            return leadingSpace + (trimmed.endsWith('.') ? '选择终端会话显示的位置。' : '选择终端会话显示的位置') + trailingSpace;
+        }
+        if (/^Bottom\s+Panel$/i.test(trimmed)) {
+            return leadingSpace + '底部面板' + trailingSpace;
+        }
+        if (/^Custom\s+context\s+menus$/i.test(trimmed)) {
+            return leadingSpace + '自定义右键菜单' + trailingSpace;
+        }
+        if (/^Replace\s+the\s+default\s+browser\s+right-click\s+menu\s+with\s+quick\s+actions\.?$/i.test(trimmed)) {
+            return leadingSpace + (trimmed.endsWith('.') ? '使用快捷操作菜单替代浏览器默认右键菜单。' : '使用快捷操作菜单替代浏览器默认右键菜单') + trailingSpace;
+        }
+
+        // 4. Related links, Admin-disabled options & Settings Search
+        if (/^Pick\s+one\s+of\s+these\s+themes\s+under\s+Preset\s+in\s+Settings\s*>\s*Appearance\.?$/i.test(trimmed)) {
+            return leadingSpace + '请在 设置 > 外观 的“预设”中选择以下主题之一' + (trimmed.endsWith('.') ? '。' : '') + trailingSpace;
+        }
+        if (/^Open\s+Appearance$/i.test(trimmed)) {
+            return leadingSpace + '打开外观设置' + trailingSpace;
+        }
+        if (/^(.+?)\s*\(disabled\s+by\s+admin\)$/i.test(trimmed)) {
+            const m = trimmed.match(/^(.+?)\s*\(disabled\s+by\s+admin\)$/i);
+            if (m) {
+                const inner = m[1].trim();
+                const trInner = translateText(inner);
+                return leadingSpace + `${(trInner && trInner.trim()) || inner} (管理员已禁用)` + trailingSpace;
+            }
+        }
+        if (/^(\d+)\s+results?$/i.test(trimmed)) {
+            const m = trimmed.match(/^(\d+)\s+results?$/i);
+            if (m) return leadingSpace + `${m[1]} 个结果` + trailingSpace;
+        }
+        if (/^No\s+settings\s+match\s+["']?$/i.test(trimmed)) {
+            return leadingSpace + '未找到匹配 “' + trailingSpace;
+        }
+        if (/^Clear\s+search$/i.test(trimmed)) {
+            return leadingSpace + '清除搜索' + trailingSpace;
+        }
+        if (/^Settings\s+search\s+results$/i.test(trimmed)) {
+            return leadingSpace + '设置搜索结果' + trailingSpace;
+        }
+        // Settings search breadcrumbs like "Appearance › Chat Layout"
+        if (/^([^›\n]{2,30})\s*\u203a\s*([^›\n]{2,40})$/.test(trimmed)) {
+            const m = trimmed.match(/^([^›\n]{2,30})\s*\u203a\s*([^›\n]{2,40})$/);
+            if (m) {
+                const leftTr = translateText(m[1].trim());
+                const rightTr = translateText(m[2].trim());
+                if ((leftTr && leftTr.trim() !== m[1].trim()) || (rightTr && rightTr.trim() !== m[2].trim())) {
+                    return leadingSpace + `${(leftTr && leftTr.trim()) || m[1].trim()} \u203a ${(rightTr && rightTr.trim()) || m[2].trim()}` + trailingSpace;
+                }
+            }
+        }
+
         return null;
     }
 
@@ -8427,7 +8602,20 @@ if (!isRemoteWindow) {
             }
             const currentVal = node.nodeValue;
             if (!currentVal) return;
-            const translated = translateText(currentVal);
+            let translated = translateText(currentVal);
+            if (translated === null && node.parentElement) {
+                try {
+                    const p = node.parentElement;
+                    if (p.closest('[role="tooltip"], .react-tooltip, .sr-only')) {
+                        const t = currentVal.trim();
+                        if (/^From\s+(.+)$/.test(t) && t.length <= 60) {
+                            translated = currentVal.replace(t, '来自 ' + t.slice(5).trim());
+                        } else if (/^,\s*from\s+(.+)$/.test(t) && t.length <= 60) {
+                            translated = currentVal.replace(t, '，来自 ' + t.replace(/^,\s*from\s+/, '').trim());
+                        }
+                    }
+                } catch (_) {}
+            }
             if (translated !== null && currentVal !== translated) {
                 node.nodeValue = translated;
             }
